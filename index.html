@@ -27,12 +27,17 @@ html,body{height:100%;background:transparent;overflow:hidden}
 @keyframes flip{to{transform:rotateX(-180deg)}}
 .leaf .top{animation:dim .75s linear forwards}
 .leaf .bot{animation:dim .75s linear forwards}
-@keyframes dim{50%{background:#4a4a4a}}
+@keyframes dim{50%{background:color-mix(in srgb,var(--card) 62%,#888)}}
 </style>
 </head>
 <body>
 <div id="clock" role="img"><div class="card" id="h"></div><div class="card" id="m"></div></div>
 <script>
+const q=new URLSearchParams(location.search);
+for(const [k,v] of [['bg','--card'],['text','--ink']]){
+  const c=(q.get(k)||'').replace('#','');
+  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))document.documentElement.style.setProperty(v,'#'+c);
+}
 const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 const pad=n=>String(n).padStart(2,'0');
 const half=(pos,num,tag,side)=>`<div class="half ${pos}"><div class="face"><div class="num">${num}</div><div class="tag ${side}">${tag}</div></div></div>`;
