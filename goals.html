@@ -50,6 +50,7 @@ input::placeholder{color:var(--hint)}
 </head>
 <body>
 <main id="card"><div id="list"></div></main>
+<script src="sync.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
 // 링크로 고른 색은 라이트 모드에서만 쓴다. 다크 모드 색은 위 style에 있다
@@ -119,7 +120,7 @@ function receive(text){
   if(now!==before)draw(document.activeElement?.tagName==='INPUT');
 }
 if(CLOUD){
-  new EventSource(CLOUD).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')receive(m.data)});
+  listen(DB,`rooms/${ROOM}/goals`,receive,()=>{ready=false});
   addEventListener('focusout',()=>setTimeout(()=>{if(held!=null&&!typing())receive(held)},400));
 }
 
