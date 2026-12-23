@@ -23,16 +23,16 @@ button{cursor:pointer}
 .nav button+button::before{content:"";position:absolute;left:0;top:7px;height:10px;width:1px;background:var(--line)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .dow{color:var(--sub);font-size:11px;line-height:22px}
-.day{position:relative;height:32px;display:grid;place-items:center}
-.day i{position:relative;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-variant-numeric:tabular-nums}
+.day{position:relative;height:var(--row);display:grid;place-items:center}
+.day i{position:relative;width:var(--dot);height:var(--dot);display:grid;place-items:center;border-radius:50%;font-style:normal;font-variant-numeric:tabular-nums}
 .day:hover i{background:var(--band)}
 .day.today i{box-shadow:inset 0 0 0 1.5px #bdbab5;font-weight:600}
-.day.band::before{content:"";position:absolute;inset:2px 0;background:var(--band)}
+.day.band::before{content:"";position:absolute;inset:calc(50% - var(--dot)/2) 0;background:var(--band)}
 .day.from::before{left:calc(50% - 14px);border-radius:14px 0 0 14px}
 .day.to::before{right:calc(50% - 14px);border-radius:0 14px 14px 0}
 .day.from.to::before{border-radius:14px}
 .day.sel i{background:var(--ink);color:#fff;box-shadow:none}
-.day.has::after{content:"";position:absolute;bottom:6px;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--sub)}
+.day.has::after{content:"";position:absolute;bottom:calc(50% - 10px);left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--sub)}
 .day.sel.has::after{background:#fff}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 0}
 .months button{height:38px;border-radius:12px}
@@ -104,15 +104,25 @@ const clock=t=>{const [h,m]=t.split(':').map(Number);return `${h<12?'오전':'�
 const short=s=>{const d=parse(s);return `${d.getMonth()+1}.${d.getDate()}`};
 
 const weeksIn=()=>Math.ceil((view.getDay()+new Date(view.getFullYear(),view.getMonth()+1,0).getDate())/7);
-// 틀이 낮으면 날짜를 눌렀을 때 그 주만 남기고 접어서 일정이 보이게 한다
-const need=()=>on(sel).length*64+38+(editing?170:0);
-const folded=()=>!!sel&&!months&&innerHeight<82+weeksIn()*32+need();
+// 틀 높이를 꽉 채운다: 일정 자리를 뺀 나머지에 들어가는 만큼 주를 보여주고, 남는 높이는 줄 간격으로 나눈다
+let weeks=6;
+function fit(){
+  const cards=[...$('list').children],used=cards.reduce((h,c)=>h+c.offsetHeight+6,0);
+  const room=innerHeight-74-(cards.length?used+2:0),all=weeksIn();
+  weeks=sel?Math.min(all,Math.max(1,Math.floor(room/26))):all;
+  const row=Math.min(60,Math.max(26,room/weeks));
+  document.body.style.setProperty('--row',row+'px');
+  document.body.style.setProperty('--dot',Math.min(28,row-2)+'px');
+  return weeks<all;
+}
+const folded=()=>!!sel&&!months&&weeks<3&&weeks<weeksIn();
 
 function draw(){
   if(sel&&!months&&sel.slice(0,7)!==iso(view).slice(0,7))sel=null;
   $('title').replaceChildren(`${view.getFullYear()}년${months?'':` ${view.getMonth()+1}월`}`);
   $('title').insertAdjacentHTML('beforeend','<svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3 4.5 6l3-3"/></svg>');
   $('title').setAttribute('aria-expanded',months);
+  drawList();
   const body=$('body');body.replaceChildren();
   if(months){
     const g=el('div','months');
@@ -125,9 +135,9 @@ function draw(){
   }else{
     const g=el('div','grid');
     for(const d of DOW)g.append(el('div','dow',d));
-    const y=view.getFullYear(),m=view.getMonth(),n=new Date(y,m+1,0).getDate(),fold=folded();
+    const y=view.getFullYear(),m=view.getMonth(),n=new Date(y,m+1,0).getDate(),fold=fit();
     let from=1-view.getDay(),to=weeksIn()*7-view.getDay();
-    if(fold){const s=parse(sel);from=s.getDate()-s.getDay();to=from+6}
+    if(fold){const w=Math.floor((parse(sel).getDate()-1+view.getDay())/7);from+=Math.min(w,weeksIn()-weeks)*7;to=from+weeks*7-1}
     for(let i=from;i<=to;i++){
       const date=new Date(y,m,i),day=iso(date);
       if((i<1||i>n)&&!fold){g.append(el('span'));continue}
@@ -144,7 +154,6 @@ function draw(){
     }
     body.append(g);
   }
-  drawList();
   more();
 }
 const more=()=>{const l=$('list');l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>4)};
