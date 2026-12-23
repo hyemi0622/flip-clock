@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>플립 시계</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<style>
+:root{--card:#111;--ink:#fff;--u:calc(100vw / 794);--H:min(100vh,587*var(--u));--f:min(var(--u),var(--H) / 480)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;overflow:hidden}
+#clock{display:flex;gap:calc(12*var(--u))}
+.card{position:relative;width:calc(391*var(--u));height:var(--H);perspective:calc(4000*var(--u))}
+.half{position:absolute;left:0;width:100%;height:calc(50% - 1.5*var(--u));overflow:hidden;background:var(--card)}
+.top{top:0;border-radius:calc(46*var(--u)) calc(46*var(--u)) 0 0}
+.bot{bottom:0;border-radius:0 0 calc(46*var(--u)) calc(46*var(--u))}
+.face{position:absolute;left:0;width:100%;height:var(--H);color:var(--ink);font-weight:700;font-family:"Bebas Neue",Impact,"Arial Narrow Bold",sans-serif}
+.top .face{top:0}
+.bot .face{bottom:0}
+.num{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(300*var(--f));line-height:1;letter-spacing:.01em}
+.tag{position:absolute;bottom:calc(28*var(--f));font-size:calc(54*var(--f));line-height:1}
+.l{left:calc(24*var(--u))}
+.r{right:calc(24*var(--u))}
+.leaf{position:absolute;inset:0;transform-style:preserve-3d;animation:flip .75s cubic-bezier(.45,.05,.4,1) forwards}
+.leaf .half{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .bot{transform-origin:50% calc(-1.5*var(--u));transform:rotateX(180deg)}
+@keyframes flip{to{transform:rotateX(-180deg)}}
+.leaf .top{animation:dim .75s linear forwards}
+.leaf .bot{animation:dim .75s linear forwards}
+@keyframes dim{50%{background:#4a4a4a}}
+</style>
+</head>
+<body>
+<div id="clock" role="img"><div class="card" id="h"></div><div class="card" id="m"></div></div>
+<script>
+const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const pad=n=>String(n).padStart(2,'0');
+const half=(pos,num,tag,side)=>`<div class="half ${pos}"><div class="face"><div class="num">${num}</div><div class="tag ${side}">${tag}</div></div></div>`;
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const shown={};
+function show(id,num,tag,side){
+  const key=num+tag,old=shown[id];
+  if(old&&old.key===key)return;
+  shown[id]={key,num,tag};
+  const el=document.getElementById(id);
+  const done=()=>{if(shown[id].key===key)el.innerHTML=half('top',num,tag,side)+half('bot',num,tag,side)};
+  if(!old||still.matches||document.hidden)return done();
+  el.innerHTML=half('top',num,tag,side)+half('bot',old.num,old.tag,side)
+    +`<div class="leaf">${half('top',old.num,old.tag,side)}${half('bot',num,tag,side)}</div>`;
+  el.querySelector('.leaf').addEventListener('animationend',done);
+  setTimeout(done,1200);
+}
+function tick(){
+  const d=new Date(),h=d.getHours(),ap=h<12?'AM':'PM',hh=pad(h%12||12),mm=pad(d.getMinutes()),day=DAYS[d.getDay()];
+  show('h',hh,ap,'l');
+  show('m',mm,day,'r');
+  document.getElementById('clock').setAttribute('aria-label',`${hh}:${mm} ${ap} ${day}`);
+}
+tick();
+setInterval(tick,500);
+document.addEventListener('visibilitychange',tick);
+</script>
+</body>
+</html>
