@@ -234,7 +234,7 @@ function toast(text,undo){
   document.body.append(t);timer=setTimeout(()=>t.remove(),5000);
 }
 addEventListener('resize',()=>{if(!FLOW&&!typing()&&document.activeElement.tagName!=='INPUT')draw()});
-addEventListener('storage',e=>{if(e.key===KEY&&!typing()){groups=load();draw()}});
+addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY&&!typing()){groups=load();draw()}});
 draw();
 </script>
 </body>
