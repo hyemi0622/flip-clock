@@ -102,7 +102,52 @@ const DOW='일월화수목금토';
 let canSave=true;
 function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch{canSave=false;return []}}
 let events=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(events))}catch{canSave=false}if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(events))}catch{canSave=false}}
+function save(){if(held!=null)absorb(held);keep();if(CLOUD)push();else if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
+
+// ?room=비밀값 이 있으면 셋이 같은 일정표를 본다(todo.html 과 같은 저장소)
+const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com';
+const ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'',CLOUD=ROOM?`${DB}/rooms/${ROOM}/calendar.json`:'';
+// base는 서버와 마지막으로 같았던 일정. 셋(base, 내 것, 서버 것)을 비교해 양쪽에서 바꾼 걸 모두 살린다
+let base=null,ready=false,wait,turn=0,held=null;
+try{base=localStorage.getItem(KEY+'-base')}catch{}
+function merge(was,mine,theirs){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),find=(list,x)=>list.find(y=>y.id===x.id),out=[];
+  for(const m of mine){
+    const t=find(theirs,m),w=find(was,m);
+    if(t)out.push(w&&same(m,w)?t:m);
+    else if(!w||!same(m,w))out.push(m);
+  }
+  return out.concat(theirs.filter(t=>!find(mine,t)&&!find(was,t)));
+}
+function push(ms=250){
+  if(!ready)return;
+  const n=++turn;clearTimeout(wait);
+  wait=setTimeout(async()=>{
+    try{const res=await fetch(CLOUD,{method:'PUT',body:JSON.stringify(JSON.stringify(events))});if(!res.ok)throw res.status}
+    catch{if(n===turn){toast('아직 저장 못 했어요. 다시 해볼게요');push(5000)}}
+  },ms);
+}
+function absorb(text){
+  held=null;
+  const mine=JSON.stringify(events);
+  if(text!==mine)try{
+    const theirs=JSON.parse(text);if(!Array.isArray(theirs))return;
+    events=base===mine?theirs:merge(JSON.parse(base||'[]'),events,theirs);
+  }catch{return}
+  base=text;keep();
+  try{localStorage.setItem(KEY+'-base',base)}catch{}
+}
+function receive(text){
+  ready=true;
+  if(text==null){if(events.length)push();return}
+  if(editing){held=text;return}
+  const before=JSON.stringify(events);
+  absorb(text);
+  const now=JSON.stringify(events);
+  if(now!==text)push();
+  if(now!==before)draw();
+}
 
 let today=iso(new Date()),view=parse(today),sel=today,months=false,editing=null; // editing: null | 'new' | 일정 id
 view.setDate(1);
@@ -126,6 +171,7 @@ function fit(){
 const folded=()=>!!sel&&!months&&weeks<3&&weeks<weeksIn();
 
 function draw(){
+  if(held!=null&&!editing)receive(held);
   if(sel&&!months&&sel.slice(0,7)!==iso(view).slice(0,7))sel=null;
   $('title').replaceChildren(`${view.getFullYear()}년${months?'':` ${view.getMonth()+1}월`}`);
   $('title').insertAdjacentHTML('beforeend','<svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3 4.5 6l3-3"/></svg>');
@@ -179,7 +225,7 @@ function drawList(){
     t.append(el('span','',sub));
     c.append(t,dots(`${e.title} 메뉴`,[
       ['수정',()=>{editing=e.id;draw()}],
-      ['삭제',()=>{const before=events;events=events.filter(x=>x.id!==e.id);save();draw();toast('지웠어요',()=>{events=before;save();draw()})}]
+      ['삭제',()=>{events=events.filter(x=>x.id!==e.id);save();draw();toast('지웠어요',()=>{events=[...events,e];save();draw()})}]
     ]));
     box.append(c);
   }
@@ -253,9 +299,10 @@ $('prev').onclick=()=>move(-1);
 $('next').onclick=()=>move(1);
 $('title').onclick=()=>{months=!months;editing=null;draw()};
 addEventListener('resize',()=>{if(!FLOW&&!editing)draw()});
-addEventListener('storage',e=>{if(e.key===KEY){events=load();if(!editing)draw()}});
+addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY){events=load();if(!editing)draw()}});
 setInterval(()=>{const t=iso(new Date());if(t!==today&&!editing){const follow=sel===today;today=t;follow?pick(t):draw()}},30000);
 draw();
+if(CLOUD)new EventSource(CLOUD).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')receive(m.data)});
 </script>
 </body>
 </html>
