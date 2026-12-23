@@ -68,7 +68,7 @@ if(FLOW){
   new ResizeObserver(()=>{try{frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height)+'px'}catch{}}).observe(document.body);
 }
 // ?id=hyemi 처럼 사람마다 목록이 따로다. ?room=비밀값 이 같으면 DB를 통해 서로의 목록이 보인다
-const DB=''; // Firebase Realtime Database 주소. 비어 있으면 이 기기에만 저장한다
+const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com'; // 비밀값(room)을 아는 노션 링크에서만 읽고 쓸 수 있다
 const ID=/^\w{1,20}$/.test(q.get('id')||'')?q.get('id'):'',ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
 const CLOUD=DB&&ID&&ROOM?`${DB}/rooms/${ROOM}/${ID}.json`:'';
 const KEY='widget-todo-v1'+(ID&&'-'+ID),$=id=>document.getElementById(id);
