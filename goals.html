@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목표</title>
+<style>
+:root{--card:#fcfbfb;--ink:#44464b;--sub:#7d7b77;--line:#eceae7;--band:#f2f0ee}
+/* 노션이 다크 모드일 때만. color-scheme이 없으면 브라우저가 틀 뒤를 하얗게 칠한다 */
+:root{color-scheme:light dark;--raise:#fff;--on:#fff;--edge:#cbc8c3;--hint:#85827e;--ring:#bdbab5}
+@media (prefers-color-scheme:dark){:root{--card:#252525;--ink:#d9d7d3;--sub:#a19e99;--line:#3d3c3b;--band:#363534;--raise:#2e2d2d;--on:#232323;--edge:#6b6966;--hint:#918e89;--ring:#76736f}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent}
+body{overflow:hidden;color:var(--ink);font:13px/1.4 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #a9a6a1;outline-offset:1px}
+#card{max-height:100%;display:flex;flex-direction:column;background:var(--card);border-radius:20px;padding:12px;overflow:hidden}
+#list{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;word-break:keep-all}
+#list::-webkit-scrollbar{display:none}
+#list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.item{display:flex;align-items:flex-start;min-height:30px;padding:4px 0}
+.check{flex:none;width:16px;height:16px;margin:3px 8px 0 4px;border:1.5px solid var(--edge);border-radius:5px;background:var(--raise);display:grid;place-items:center;color:transparent}
+.check:hover{border-color:var(--ink)}
+.check[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.text{flex:1;min-width:0;padding:1px 0 1px;overflow-wrap:anywhere;outline:0;cursor:text}
+.done .text{color:var(--sub);text-decoration:line-through}
+.new .check{border-style:dashed;pointer-events:none;background:none}
+.new input{flex:1;min-width:0;height:22px;outline:0}
+input::placeholder{color:var(--hint)}
+.dots{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:8px;opacity:0;color:var(--sub)}
+.item:hover .dots,.dots:focus-visible{opacity:1}
+@media (hover:none){.dots{opacity:1}}
+.dots:hover{background:var(--band)}
+.menu{position:fixed;z-index:5;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 6px 20px #0000001a;display:grid}
+.menu button{padding:6px 14px;text-align:left;border-radius:8px}
+.menu button:hover{background:var(--card)}
+.toast{position:fixed;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}
+.toast button{margin-left:8px;text-decoration:underline}
+/* 메인: 네 명을 나란히, 좁으면 줄을 바꾼다 */
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 18px;padding:2px 4px}
+.who{display:flex;justify-content:space-between;align-items:center;height:28px;font-weight:600;border-bottom:1px solid var(--line);margin-bottom:4px}
+.who span{font-weight:400;font-size:12px;color:var(--sub)}
+.all .check{margin-left:0;pointer-events:none}
+.all .text{cursor:auto}
+.none{padding:5px 0;color:var(--hint)}
+@media (max-width:170px){#card{padding:10px 8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="card"><div id="list"></div></main>
+<script>
+const q=new URLSearchParams(location.search);
+// 링크로 고른 색은 라이트 모드에서만 쓴다. 다크 모드 색은 위 style에 있다
+const paint=(v,c)=>document.head.append(Object.assign(document.createElement('style'),{textContent:`@media not (prefers-color-scheme:dark){:root{${v}:${c}}}`}));
+for(const [k,v] of [['bg','--card'],['text','--ink']]){
+  const c=(q.get(k)||'').replace('#','');
+  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))paint(v,'#'+c);
+}
+// ?id=hyemi 는 그 사람 목표만 적는 화면, id가 없으면 네 명 목표를 보기만 하는 화면이다
+const PEOPLE=[['garyeong','가령'],['minyoung','민영'],['hyemi','혜미'],['taemin','태민']];
+const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com'; // 비밀값(room)을 아는 노션 링크에서만 읽고 쓸 수 있다
+const ID=PEOPLE.some(p=>p[0]===q.get('id'))?q.get('id'):'',ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
+const CLOUD=ROOM?`${DB}/rooms/${ROOM}/goals.json`:'';
+const KEY='widget-goals-v1'+(CLOUD?'-'+(ID||'all'):''),$=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// 네 명 목표가 한 칸에 같이 저장된다: [{id,items:[{id,text,state}]}]
+const tidy=a=>PEOPLE.map(([id])=>({id,items:((Array.isArray(a)&&a.find(g=>g&&g.id===id)?.items)||[]).filter(i=>i&&i.id&&i.text).map(i=>({id:i.id,text:String(i.text),state:i.state==='done'?'done':'todo'}))}));
+let canSave=true;
+function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)))}catch{canSave=false;return tidy()}}
+let groups=load();
+const mine=()=>groups.find(g=>g.id===ID);
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}}
+function save(){if(held!=null){absorb(held);setTimeout(()=>{if(!typing())draw(document.activeElement?.tagName==='INPUT')})}keep();if(CLOUD)push();else if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
+
+// base는 서버와 마지막으로 같았던 목록. 셋(base, 내 것, 서버 것)을 비교해 양쪽에서 바꾼 걸 모두 살린다
+let base=null,ready=false,wait,turn=0,held=null;
+try{base=localStorage.getItem(KEY+'-base')}catch{}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),find=(list,x)=>list.find(y=>y.id===x.id);
+function merge(was,mine,theirs){
+  const out=[];
+  for(const m of mine){
+    const t=find(theirs,m),w=find(was,m);
+    if(!t){if(!w||!same(m,w))out.push(m)}
+    else if(m.items)out.push({...t,items:merge(w?w.items:[],m.items,t.items)});
+    else out.push(w&&same(m,w)?t:m);
+  }
+  for(const t of theirs)if(!find(mine,t)&&!find(was,t))out.push(t);
+  return out;
+}
+function push(ms=250){
+  if(!ready)return;
+  const n=++turn;clearTimeout(wait);
+  wait=setTimeout(async()=>{
+    try{const res=await fetch(CLOUD,{method:'PUT',body:JSON.stringify(JSON.stringify(groups))});if(!res.ok)throw res.status}
+    catch{if(n===turn){toast('아직 저장 못 했어요. 다시 해볼게요');push(5000)}}
+  },ms);
+}
+function absorb(text){
+  held=null;
+  const now=JSON.stringify(groups);
+  if(text!==now)try{
+    const theirs=tidy(JSON.parse(text));
+    groups=!ID||base===now?theirs:merge(tidy(base&&JSON.parse(base)),groups,theirs);
+  }catch{return}
+  base=text;keep();
+  try{localStorage.setItem(KEY+'-base',base)}catch{}
+}
+function receive(text){
+  ready=true;
+  if(text==null){if(ID&&groups.some(g=>g.items.length))push();return}
+  if(typing()){held=text;return}
+  const before=JSON.stringify(groups);
+  absorb(text);
+  const now=JSON.stringify(groups);
+  if(ID&&now!==text)push();
+  if(now!==before)draw(document.activeElement?.tagName==='INPUT');
+}
+if(CLOUD){
+  new EventSource(CLOUD).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')receive(m.data)});
+  addEventListener('focusout',()=>setTimeout(()=>{if(held!=null&&!typing())receive(held)},400));
+}
+
+const TICK='<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.8 5.3 2.2 2.2 4.2-4.8"/></svg>';
+const enter=(node,fn)=>node.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}});
+
+const more=()=>{const l=$('list');l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>4)};
+$('list').addEventListener('scroll',more);
+const sorted=g=>[...g.items].sort((a,b)=>(a.state==='done')-(b.state==='done'));
+function draw(focus){
+  const list=$('list'),top=list.scrollTop;list.replaceChildren();
+  if(ID){
+    const g=mine();
+    for(const i of sorted(g))list.append(row(g,i));
+    const r=el('div','item new'),t=el('input');
+    t.placeholder='목표 추가';t.maxLength=200;t.setAttribute('aria-label','목표 추가');
+    const add=again=>{
+      const v=t.value.trim();if(!v)return;
+      if(JSON.stringify(groups).length>48000)return toast('목표가 너무 많아요. 몇 개 지워주세요');
+      t.value='';g2().items.push({id:id(),text:v,state:'todo'});save();draw(again);
+    },g2=mine;
+    enter(t,()=>add(true));
+    t.onblur=()=>{if(t.isConnected&&t.value.trim())setTimeout(()=>add(false),150)};
+    r.append(el('span','check'),t);list.append(r);
+    if(focus){t.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}else list.scrollTop=top;
+  }else{
+    const all=el('div','all');
+    for(const [pid,name] of PEOPLE){
+      const g=groups.find(x=>x.id===pid),box=el('section'),h=el('div','who',name);
+      if(g.items.length)h.append(el('span','',`${g.items.filter(i=>i.state==='done').length}/${g.items.length}`));
+      box.append(h);
+      for(const i of sorted(g)){
+        const done=i.state==='done',r=el('div','item'+(done?' done':'')),c=el('span','check');
+        c.innerHTML=TICK;c.setAttribute('role','img');c.setAttribute('aria-label',done?'이룸':'아직');c.setAttribute('aria-checked',done);
+        r.append(c,el('div','text',i.text));box.append(r);
+      }
+      if(!g.items.length)box.append(el('p','none','아직 없어요'));
+      all.append(box);
+    }
+    list.append(all);list.scrollTop=top;
+  }
+  more();
+}
+function row(g,i){
+  const r=el('div','item'+(i.state==='done'?' done':'')),c=el('button','check'),t=el('div','text',i.text);
+  c.innerHTML=TICK;
+  c.setAttribute('role','checkbox');c.setAttribute('aria-checked',i.state==='done');c.setAttribute('aria-label',i.text);
+  c.onclick=()=>{
+    const was=i.state;i.state=was==='done'?'todo':'done';save();
+    c.setAttribute('aria-checked',i.state==='done');r.classList.toggle('done',i.state==='done');
+    setTimeout(()=>{if(!typing())draw()},350);
+  };
+  t.contentEditable='plaintext-only';t.setAttribute('role','textbox');t.setAttribute('aria-label','목표 내용');t.spellcheck=false;
+  t.onblur=()=>{const v=t.textContent.replace(/\s+/g,' ').trim().slice(0,200);if(v&&v!==i.text){i.text=v;save()}t.textContent=i.text};
+  enter(t,()=>t.blur());
+  r.append(c,t,dots(`${i.text} 메뉴`,[
+    ['삭제',()=>remove(()=>{const m=mine();m.items=m.items.filter(x=>x.id!==i.id)})]
+  ]));
+  return r;
+}
+const typing=()=>{const a=document.activeElement;return a&&(a.isContentEditable||a.tagName==='INPUT'&&a.value)};
+function remove(fn){const before=JSON.stringify(groups);fn();save();draw();toast('지웠어요',()=>{groups=JSON.parse(before);save();draw()})}
+
+function dots(label,items){
+  const b=el('button','dots');b.setAttribute('aria-label',label);
+  b.innerHTML='<svg width="4" height="14" fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/></svg>';
+  b.onclick=ev=>{
+    ev.stopPropagation();closeMenu();
+    const m=el('div','menu');
+    for(const [t,fn] of items){const x=el('button','',t);x.onclick=()=>{closeMenu();fn()};m.append(x)}
+    document.body.append(m);
+    const r=b.getBoundingClientRect();
+    m.style.left=Math.max(4,r.right-m.offsetWidth)+'px';
+    m.style.top=Math.max(4,Math.min(r.bottom,innerHeight-m.offsetHeight-4))+'px';
+    m.firstChild.focus();
+  };
+  return b;
+}
+const closeMenu=()=>document.querySelector('.menu')?.remove();
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+let timer;
+function toast(text,undo){
+  document.querySelector('.toast')?.remove();clearTimeout(timer);
+  const t=el('div','toast',text);t.setAttribute('role','status');
+  if(undo){const b=el('button','','되돌리기');b.onclick=()=>{t.remove();undo()};t.append(b)}
+  document.body.append(t);timer=setTimeout(()=>t.remove(),5000);
+}
+addEventListener('resize',more);
+addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY&&!typing()){groups=load();draw()}});
+draw();
+</script>
+</body>
+</html>
