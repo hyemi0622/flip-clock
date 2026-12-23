@@ -172,7 +172,7 @@ function draw(focus){
   }
   const l=el('button','log');l.innerHTML=svg(LOG);l.title='지난 투두';
   l.setAttribute('role','tab');l.setAttribute('aria-label','지난 투두');l.setAttribute('aria-selected',tab==='log');
-  l.onclick=()=>{tab='log';pick=shift(shown,-1);draw()};tabs.append(l);
+  l.onclick=()=>{tab='log';pick=shift(shown,-1);draw()};tabs.prepend(l); // 오른쪽 위는 노션의 ··· 버튼이 가린다
   if(tab==='log')return drawLog();
   const list=$('list'),top=list.scrollTop;list.replaceChildren();
   let count=0;
