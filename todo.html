@@ -104,7 +104,16 @@ const tidy=a=>{if(!Array.isArray(a))return fresh();for(const g of a)for(const i 
 // 예전 위젯에 적어둔 목록은 혜미 것으로 이어받는다
 function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)??(ID==='hyemi'?localStorage.getItem('widget-todo-v1'):null)))}catch{canSave=false;return fresh()}}
 let groups=load(),tab='todo',shown=today(),pick=shift(shown,-1);
-function keep(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}}
+// DB는 한 사람당 5만 자까지만 받는다. 넘치기 전에 제일 오래된 날 기록부터 뺀다(오늘 것은 안 건드린다)
+function trim(max=48000){
+  while(JSON.stringify(groups).length>max){
+    const old=groups.flatMap(g=>g.items.map(i=>i.day)).sort()[0];
+    if(!old||old>=today())return;
+    for(const g of groups)g.items=g.items.filter(i=>i.day!==old);
+    groups=groups.filter(g=>!g.gone||g.items.length);
+  }
+}
+function keep(){trim();try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}}
 function save(){if(held!=null){absorb(held);setTimeout(()=>{if(!typing())draw(document.activeElement?.dataset.g)})}keep();if(CLOUD)push();else if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
 
 // base는 서버와 마지막으로 같았던 목록. 셋(base, 내 것, 서버 것)을 비교해 양쪽에서 바꾼 걸 모두 살린다
