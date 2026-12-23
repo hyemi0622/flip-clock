@@ -65,11 +65,10 @@ input::placeholder{color:#85827e}
 .toast button{margin-left:8px;text-decoration:underline}
 .flow,.flow body{height:auto}
 /* 노션 칸이 좁아져도 탭 글자가 밖으로 나가지 않게 */
-@media (max-width:225px){#tabs [role=tab]{padding:0 3px;gap:3px}#tabs .log{flex-basis:24px}}
-@media (max-width:190px){#tabs [role=tab]{font-size:11px;padding:0 2px}#tabs .log{flex-basis:20px}}
-@media (max-width:170px){#card{padding:10px 8px}#tabs [role=tab]{font-size:11px;padding:0 2px}#tabs svg{width:10px;height:10px}.item{padding-left:8px}}
-@media (max-width:160px){#tabs [role=tab]{font-size:10px;letter-spacing:-.3px;padding:0 1px;gap:2px}#tabs svg{width:9px;height:9px}#tabs .log{flex-basis:16px}}
-@media (max-width:140px){#tabs [role=tab]:not(.log) svg{display:none}}
+@media (max-width:185px){#tabs [role=tab]{padding:0 3px}#tabs .log{flex-basis:22px}}
+@media (max-width:170px){#card{padding:10px 8px}.item{padding-left:8px}}
+@media (max-width:155px){#tabs [role=tab]{font-size:11px;padding:0 2px}#tabs .log{flex-basis:20px}}
+@media (max-width:142px){#tabs [role=tab]{font-size:10px;letter-spacing:-.3px;padding:0 1px}#tabs .log{flex-basis:16px}#tabs svg{width:10px;height:10px}}
 @media (max-width:145px){.week{font-size:11px;letter-spacing:-.4px}.week button{width:16px}}
 @media (max-width:118px){#tabs [role=tab]{font-size:9px;letter-spacing:-.5px;padding:0}#tabs .log{flex-basis:12px}.week{font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -156,11 +155,7 @@ if(CLOUD){
   addEventListener('focusout',()=>setTimeout(()=>{if(held!=null&&!typing())receive(held)},400));
 }
 
-const ICON={
-  todo:'<path d="M6 1v2M6 9v2M1 6h2M9 6h2M2.5 2.5l1.4 1.4M8.1 8.1l1.4 1.4M9.5 2.5 8.1 3.9M3.9 8.1 2.5 9.5"/>',
-  done:'<path d="m2 6.5 2.6 2.6L10 3.4"/>',
-  log:'<path d="M1.5 2h9v2.4h-9zM2.3 4.4V10h7.4V4.4M4.8 6.5h2.4"/>'
-};
+const LOG='<path d="M1.5 2h9v2.4h-9zM2.3 4.4V10h7.4V4.4M4.8 6.5h2.4"/>';
 const svg=p=>`<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TICK='<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.8 5.3 2.2 2.2 4.2-4.8"/></svg>';
 const enter=(node,fn)=>node.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}});
@@ -171,11 +166,11 @@ function draw(focus){
   shown=today();
   const tabs=$('tabs');tabs.replaceChildren();
   for(const [k,name] of [['todo','To do'],['done','Completed']]){
-    const b=el('button');b.innerHTML=svg(ICON[k]);b.append(name);
+    const b=el('button','',name);
     b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);
     b.onclick=()=>{tab=k;draw()};tabs.append(b);
   }
-  const l=el('button','log');l.innerHTML=svg(ICON.log);l.title='지난 투두';
+  const l=el('button','log');l.innerHTML=svg(LOG);l.title='지난 투두';
   l.setAttribute('role','tab');l.setAttribute('aria-label','지난 투두');l.setAttribute('aria-selected',tab==='log');
   l.onclick=()=>{tab='log';pick=shift(shown,-1);draw()};tabs.append(l);
   if(tab==='log')return drawLog();
