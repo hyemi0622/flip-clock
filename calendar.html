@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>달력</title>
 <style>
-:root{--card:#fcfbfb;--ink:#5a5c61;--sub:#9c9a96;--line:#eceae7;--band:#f2f0ee}
+:root{--card:#fcfbfb;--ink:#5a5c61;--sub:#9c9a96;--line:#eceae7;--band:#f2f0ee;--row:32px;--dot:28px}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{display:flex;flex-direction:column;gap:8px;overflow:hidden;color:var(--ink);font:13px/1.4 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
@@ -64,6 +64,7 @@ button{cursor:pointer}
 .menu button:hover{background:var(--card)}
 .toast{position:fixed;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}
 .toast button{margin-left:8px;text-decoration:underline}
+.flow,.flow body{height:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,6 +85,12 @@ const q=new URLSearchParams(location.search);
 for(const [k,v] of [['bg','--card'],['text','--ink']]){
   const c=(q.get(k)||'').replace('#','');
   if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))document.documentElement.style.setProperty(v,'#'+c);
+}
+// day.html 안에서는(?flow) 내용만큼 틀이 커진다
+const FLOW=q.has('flow');
+if(FLOW){
+  document.documentElement.classList.add('flow');
+  new ResizeObserver(()=>{try{frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height)+'px'}catch{}}).observe(document.body);
 }
 const KEY='widget-calendar-v1',$=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -107,6 +114,7 @@ const weeksIn=()=>Math.ceil((view.getDay()+new Date(view.getFullYear(),view.getM
 // 틀 높이를 꽉 채운다: 일정 자리를 뺀 나머지에 들어가는 만큼 주를 보여주고, 남는 높이는 줄 간격으로 나눈다
 let weeks=6;
 function fit(){
+  if(FLOW){weeks=weeksIn();return false}
   const cards=[...$('list').children],used=cards.reduce((h,c)=>h+c.offsetHeight+6,0);
   const room=innerHeight-74-(cards.length?used+2:0),all=weeksIn();
   weeks=sel?Math.min(all,Math.max(1,Math.floor(room/26))):all;
@@ -244,7 +252,7 @@ const move=n=>{
 $('prev').onclick=()=>move(-1);
 $('next').onclick=()=>move(1);
 $('title').onclick=()=>{months=!months;editing=null;draw()};
-addEventListener('resize',()=>{if(!editing)draw()});
+addEventListener('resize',()=>{if(!FLOW&&!editing)draw()});
 addEventListener('storage',e=>{if(e.key===KEY){events=load();if(!editing)draw()}});
 setInterval(()=>{const t=iso(new Date());if(t!==today&&!editing){const follow=sel===today;today=t;follow?pick(t):draw()}},30000);
 draw();
