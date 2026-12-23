@@ -46,6 +46,8 @@ for(const [k,v] of [['bg','--card'],['text','--ink']]){
   const c=(q.get(k)||'').replace('#','');
   if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))document.documentElement.style.setProperty(v,'#'+c);
 }
+// 노션에 넣은 링크(v=2)의 글자색. 링크를 바꾸면 노션에서 맞춘 높이가 풀려서 여기서 바꾼다
+if(q.get('v')==='2')document.documentElement.style.setProperty('--ink','#44464b');
 const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 const pad=n=>String(n).padStart(2,'0');
 const half=(pos,num,tag,side)=>`<div class="half ${pos}"><div class="face"><div class="num">${num}</div><div class="tag ${side}">${tag}</div></div></div>`;
