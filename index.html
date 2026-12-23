@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
 <style>
 :root{--card:#111;--ink:#fff;--u:calc(100vw / 794);--H:min(100vh,587*var(--u));--f:min(var(--u),var(--H) / 480)}
+/* 노션이 다크 모드일 때만. color-scheme이 없으면 브라우저가 틀 뒤를 하얗게 칠한다 */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--card:#252525;--ink:#d9d7d3}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent;overflow:hidden}
 #clock{display:flex;gap:calc(12*var(--u))}
@@ -42,12 +45,14 @@ html,body{height:100%;background:transparent;overflow:hidden}
 <script>
 const q=new URLSearchParams(location.search);
 if(q.get('bg')==='silver')document.documentElement.classList.add('silver');
+// 링크로 고른 색은 라이트 모드에서만 쓴다. 다크 모드 색은 위 style에 있다
+const paint=(v,c)=>document.head.append(Object.assign(document.createElement('style'),{textContent:`@media not (prefers-color-scheme:dark){:root{${v}:${c}}}`}));
 for(const [k,v] of [['bg','--card'],['text','--ink']]){
   const c=(q.get(k)||'').replace('#','');
-  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))document.documentElement.style.setProperty(v,'#'+c);
+  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))paint(v,'#'+c);
 }
 // 노션에 넣은 링크(v=2)의 글자색. 링크를 바꾸면 노션에서 맞춘 높이가 풀려서 여기서 바꾼다
-if(q.get('v')==='2')document.documentElement.style.setProperty('--ink','#44464b');
+if(q.get('v')==='2')paint('--ink','#44464b');
 const DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 const pad=n=>String(n).padStart(2,'0');
 const half=(pos,num,tag,side)=>`<div class="half ${pos}"><div class="face"><div class="num">${num}</div><div class="tag ${side}">${tag}</div></div></div>`;
