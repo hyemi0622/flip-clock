@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시계 색 고르기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:40px 20px;max-width:440px;font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;background:#fff}
+h1{font-size:18px;margin:0 0 20px}
+iframe{display:block;width:100%;aspect-ratio:794/587;border:0}
+.set{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.set button{width:44px;height:44px;border-radius:10px;border:1px solid #ddd;font:700 15px sans-serif;cursor:pointer}
+.row{display:flex;gap:24px;margin-bottom:24px}
+label{display:flex;align-items:center;gap:10px}
+input[type=color]{width:44px;height:44px;padding:2px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer}
+#url{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font:13px ui-monospace,Menlo,monospace;color:#444}
+#copy{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#222;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+:focus-visible{outline:2px solid #4a7dff;outline-offset:2px}
+p{color:#666;font-size:14px;margin:18px 0 0}
+</style>
+</head>
+<body>
+<h1>시계 색 고르기</h1>
+<iframe id="view" title="시계 미리보기"></iframe>
+<div class="set" id="set"></div>
+<div class="row">
+<label><input type="color" id="bg" value="#111111">카드 색</label>
+<label><input type="color" id="text" value="#ffffff">글씨 색</label>
+</div>
+<input id="url" readonly aria-label="시계 링크">
+<button id="copy">링크 복사</button>
+<p>노션에서 시계에 마우스를 올리고 ··· → 바꾸기를 누른 다음, 복사한 링크를 붙여넣으면 돼.</p>
+<script>
+const $=id=>document.getElementById(id);
+const SETS=[['검정','111111','ffffff'],['흰색','f4f4f2','222222'],['회색','8d9096','ffffff'],['하늘','9cdde0','ffffff'],['파랑','7f9cc0','ffffff'],['분홍','f3c6d0','ffffff'],['연보라','c5bbe0','ffffff'],['연두','b5c9a8','ffffff'],['베이지','e6dccb','5b4a3a']];
+let timer;
+function draw(){
+  const u=new URL('./',location.href);
+  u.search='?bg='+$('bg').value.slice(1)+'&text='+$('text').value.slice(1);
+  $('url').value=u.href;
+  $('copy').textContent='링크 복사';
+  clearTimeout(timer);
+  timer=setTimeout(()=>$('view').contentWindow.location.replace(u.href),150);
+}
+for(const [name,bg,text] of SETS){
+  const b=document.createElement('button');
+  b.textContent='12';b.title=name;b.setAttribute('aria-label',name);
+  b.style.background='#'+bg;b.style.color='#'+text;
+  b.onclick=()=>{$('bg').value='#'+bg;$('text').value='#'+text;draw()};
+  $('set').append(b);
+}
+$('bg').oninput=$('text').oninput=draw;
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('url').value)}
+  catch(e){$('url').select();document.execCommand('copy')}
+  $('copy').textContent='복사했어';
+};
+draw();
+</script>
+</body>
+</html>
