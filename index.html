@@ -23,10 +23,15 @@ html,body{height:100%;background:transparent;overflow:hidden}
 .tag{position:absolute;bottom:calc(28*var(--f));font-size:calc(84*var(--f));line-height:1}
 .l{left:calc(24*var(--u))}
 .r{right:calc(24*var(--u))}
-.leaf{position:absolute;inset:0;transform-style:preserve-3d;animation:flip .75s cubic-bezier(.45,.05,.4,1) forwards}
+.leaf{position:absolute;inset:0;transform-style:preserve-3d;animation:flip .75s forwards}
 .leaf .half{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .leaf .bot{transform-origin:50% calc(-1.5*var(--u));transform:rotateX(180deg)}
-@keyframes flip{to{transform:rotateX(-180deg)}}
+@keyframes flip{0%{transform:none;animation-timing-function:ease-in}50%{transform:rotateX(-90deg);animation-timing-function:ease-out}to{transform:rotateX(-180deg)}}
+/* 넘어가는 동안 이전 글자와 새 글자가 같이 보이지 않게: 앞 절반에 이전 글자가 사라지고, 뒤 절반에 새 글자가 나타남 */
+.turn>.bot .face{animation:out .75s linear forwards}
+.turn>.top .face{animation:in .75s linear backwards}
+@keyframes out{40%,to{opacity:0}}
+@keyframes in{0%,50%{opacity:0}80%,to{opacity:1}}
 .leaf .half::before{content:"";position:absolute;inset:0;background:#888;opacity:0;animation:dim .75s linear}
 @keyframes dim{50%{opacity:.4}}
 </style>
@@ -50,8 +55,9 @@ function show(id,num,tag,side){
   if(old&&old.key===key)return;
   shown[id]={key,num,tag};
   const el=document.getElementById(id);
-  const done=()=>{if(shown[id].key===key)el.innerHTML=half('top',num,tag,side)+half('bot',num,tag,side)};
+  const done=()=>{if(shown[id].key!==key)return;el.classList.remove('turn');el.innerHTML=half('top',num,tag,side)+half('bot',num,tag,side)};
   if(!old||still.matches||document.hidden)return done();
+  el.classList.add('turn');
   el.innerHTML=half('top',num,tag,side)+half('bot',old.num,old.tag,side)
     +`<div class="leaf">${half('top',old.num,old.tag,side)}${half('bot',num,tag,side)}</div>`;
   el.querySelector('.leaf').addEventListener('animationend',done);
