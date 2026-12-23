@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>투두리스트</title>
 <style>
-:root{--card:#f9f8f7;--ink:#2a2c31;--sub:#8f8d89;--line:#e6e4e0;--band:#eae8e5}
+:root{--card:#fcfbfb;--ink:#5a5c61;--sub:#9c9a96;--line:#eceae7;--band:#f2f0ee}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{overflow:hidden;color:var(--ink);font:13px/1.4 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
@@ -59,21 +59,20 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fresh=()=>['Morning','Workload','Night'].map(name=>({id:id(),name,open:true,items:[]}));
 let canSave=true;
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:fresh()}catch{canSave=false;return fresh()}}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY));if(!Array.isArray(a))return fresh();for(const g of a)for(const i of g.items)if(i.state!=='done')i.state='todo';return a}catch{canSave=false;return fresh()}}
 let groups=load(),tab='todo';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
 
 const ICON={
   todo:'<path d="M6 1v2M6 9v2M1 6h2M9 6h2M2.5 2.5l1.4 1.4M8.1 8.1l1.4 1.4M9.5 2.5 8.1 3.9M3.9 8.1 2.5 9.5"/>',
-  done:'<path d="m2 6.5 2.6 2.6L10 3.4"/>',
-  later:'<circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.7 1.2"/>'
+  done:'<path d="m2 6.5 2.6 2.6L10 3.4"/>'
 };
 const svg=p=>`<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const enter=(node,fn)=>node.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}});
 
 function draw(focus){
   const tabs=$('tabs');tabs.replaceChildren();
-  for(const [k,name] of [['todo','To do'],['done','Completed'],['later','Pending']]){
+  for(const [k,name] of [['todo','To do'],['done','Completed']]){
     const b=el('button');b.innerHTML=svg(ICON[k]);b.append(name);
     b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);
     b.onclick=()=>{tab=k;draw()};tabs.append(b);
@@ -107,7 +106,7 @@ function draw(focus){
     const a=el('button','addg','+ 묶음 추가');
     a.onclick=()=>{groups.push({id:id(),name:'새 묶음',open:true,items:[]});save();draw();const all=list.querySelectorAll('.group input');const last=all[all.length-1];last.focus();last.select()};
     list.append(a);
-  }else if(!count)list.append(el('p','empty',tab==='done'?'아직 끝낸 일이 없어요':'미뤄둔 일이 없어요'));
+  }else if(!count)list.append(el('p','empty','아직 끝낸 일이 없어요'));
   list.scrollTop=top;
   if(focus)list.querySelector(`[data-g="${focus}"]`)?.focus();
 }
@@ -123,9 +122,7 @@ function row(g,i){
   t.contentEditable='plaintext-only';t.setAttribute('role','textbox');t.setAttribute('aria-label','할 일 내용');t.spellcheck=false;
   t.onblur=()=>{const v=t.textContent.replace(/\s+/g,' ').trim().slice(0,200);if(v&&v!==i.text){i.text=v;save()}t.textContent=i.text};
   enter(t,()=>t.blur());
-  const go=s=>()=>{i.state=s;save();draw()};
   r.append(c,t,dots(`${i.text} 메뉴`,[
-    i.state==='todo'?['나중에 하기',go('later')]:['할 일로 옮기기',go('todo')],
     ['삭제',()=>remove(()=>{g.items=g.items.filter(x=>x!==i)})]
   ]));
   return r;
