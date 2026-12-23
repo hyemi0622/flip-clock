@@ -33,11 +33,12 @@ p{color:#666;font-size:14px;margin:18px 0 0}
 <p>노션에서 시계에 마우스를 올리고 ··· → 바꾸기를 누른 다음, 복사한 링크를 붙여넣으면 돼.</p>
 <script>
 const $=id=>document.getElementById(id);
-const SETS=[['검정','111111','ffffff'],['흰색','f4f4f2','222222'],['회색','8d9096','ffffff'],['하늘','9cdde0','ffffff'],['파랑','7f9cc0','ffffff'],['분홍','f3c6d0','ffffff'],['연보라','c5bbe0','ffffff'],['연두','b5c9a8','ffffff'],['베이지','e6dccb','5b4a3a']];
-let timer;
+const SILVER='linear-gradient(118deg,#dcdfe3,#bfc3c9 24%,#f1f3f5 46%,#c3c7cc 66%,#a9aeb5 84%,#d3d6da)';
+const SETS=[['은색','silver','2a2c31'],['검정','111111','ffffff'],['흰색','f4f4f2','222222'],['회색','8d9096','ffffff'],['하늘','9cdde0','ffffff'],['파랑','7f9cc0','ffffff'],['분홍','f3c6d0','ffffff'],['연보라','c5bbe0','ffffff'],['연두','b5c9a8','ffffff'],['베이지','e6dccb','5b4a3a']];
+let timer,silver=false;
 function draw(){
   const u=new URL('./',location.href);
-  u.search='?bg='+$('bg').value.slice(1)+'&text='+$('text').value.slice(1);
+  u.search='?bg='+(silver?'silver':$('bg').value.slice(1))+'&text='+$('text').value.slice(1);
   $('url').value=u.href;
   $('copy').textContent='링크 복사';
   clearTimeout(timer);
@@ -46,11 +47,12 @@ function draw(){
 for(const [name,bg,text] of SETS){
   const b=document.createElement('button');
   b.textContent='12';b.title=name;b.setAttribute('aria-label',name);
-  b.style.background='#'+bg;b.style.color='#'+text;
-  b.onclick=()=>{$('bg').value='#'+bg;$('text').value='#'+text;draw()};
+  b.style.background=bg==='silver'?SILVER:'#'+bg;b.style.color='#'+text;
+  b.onclick=()=>{silver=bg==='silver';$('bg').value=silver?'#cfd2d6':'#'+bg;$('text').value='#'+text;draw()};
   $('set').append(b);
 }
-$('bg').oninput=$('text').oninput=draw;
+$('bg').oninput=()=>{silver=false;draw()};
+$('text').oninput=draw;
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('url').value)}
   catch(e){$('url').select();document.execCommand('copy')}
