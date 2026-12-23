@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>투두리스트</title>
 <style>
-:root{--card:#fcfbfb;--ink:#5a5c61;--sub:#9c9a96;--line:#eceae7;--band:#f2f0ee}
+:root{--card:#fcfbfb;--ink:#44464b;--sub:#7d7b77;--line:#eceae7;--band:#f2f0ee}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{overflow:hidden;color:var(--ink);font:13px/1.4 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
@@ -36,7 +36,7 @@ button{cursor:pointer}
 .done .text{color:var(--sub);text-decoration:line-through}
 .new .check{border-style:dashed;pointer-events:none;background:none}
 .new input{flex:1;min-width:0;height:22px;outline:0}
-input::placeholder{color:#a3a09b}
+input::placeholder{color:#85827e}
 .dots{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:8px;opacity:0;color:var(--sub)}
 .item:hover .dots,.group:hover .dots,.dots:focus-visible{opacity:1}
 @media (hover:none){.dots{opacity:1}}
@@ -67,15 +67,69 @@ if(FLOW){
   document.documentElement.classList.add('flow');
   new ResizeObserver(()=>{try{frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height)+'px'}catch{}}).observe(document.body);
 }
-// 주소에 ?id=2 처럼 붙이면 목록이 따로 저장된다
-const KEY='widget-todo-v1'+(/^\w{1,20}$/.test(q.get('id')||'')?'-'+q.get('id'):''),$=id=>document.getElementById(id);
+// ?id=hyemi 처럼 사람마다 목록이 따로다. ?room=비밀값 이 같으면 DB를 통해 서로의 목록이 보인다
+const DB=''; // Firebase Realtime Database 주소. 비어 있으면 이 기기에만 저장한다
+const ID=/^\w{1,20}$/.test(q.get('id')||'')?q.get('id'):'',ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
+const CLOUD=DB&&ID&&ROOM?`${DB}/rooms/${ROOM}/${ID}.json`:'';
+const KEY='widget-todo-v1'+(ID&&'-'+ID),$=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const fresh=()=>['Morning','Workload','Night'].map(name=>({id:id(),name,open:true,items:[]}));
+const fresh=()=>['Morning','Workload','Night'].map(name=>({id:name.toLowerCase(),name,open:true,items:[]}));
 let canSave=true;
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY));if(!Array.isArray(a))return fresh();for(const g of a)for(const i of g.items)if(i.state!=='done')i.state='todo';return a}catch{canSave=false;return fresh()}}
+const tidy=a=>{if(!Array.isArray(a))return fresh();for(const g of a)for(const i of g.items||=[])if(i.state!=='done')i.state='todo';return a};
+// 예전 위젯에 적어둔 목록은 혜미 것으로 이어받는다
+function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)??(ID==='hyemi'?localStorage.getItem('widget-todo-v1'):null)))}catch{canSave=false;return fresh()}}
 let groups=load(),tab='todo';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}}
+function save(){if(held!=null){absorb(held);setTimeout(()=>{if(!typing())draw(document.activeElement?.dataset.g)})}keep();if(CLOUD)push();else if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
+
+// base는 서버와 마지막으로 같았던 목록. 셋(base, 내 것, 서버 것)을 비교해 양쪽에서 바꾼 걸 모두 살린다
+let base=null,ready=false,wait,turn=0,held=null;
+try{base=localStorage.getItem(KEY+'-base')}catch{}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),find=(list,x)=>list.find(y=>y.id===x.id);
+function merge(was,mine,theirs){
+  const out=[];
+  for(const m of mine){
+    const t=find(theirs,m),w=find(was,m);
+    if(!t){if(!w||!same(m,w))out.push(m)}
+    else if(m.items)out.push({...t,name:w&&m.name===w.name?t.name:m.name,open:w&&m.open===w.open?t.open:m.open,items:merge(w?w.items:[],m.items,t.items)});
+    else out.push(w&&same(m,w)?t:m);
+  }
+  for(const t of theirs)if(!find(mine,t)&&!find(was,t))out.push(t);
+  return out;
+}
+function push(ms=250){
+  if(!ready)return;
+  const n=++turn;clearTimeout(wait);
+  wait=setTimeout(async()=>{
+    try{const res=await fetch(CLOUD,{method:'PUT',body:JSON.stringify(JSON.stringify(groups))});if(!res.ok)throw res.status}
+    catch{if(n===turn){toast('아직 저장 못 했어요. 다시 해볼게요');push(5000)}}
+  },ms);
+}
+function absorb(text){
+  held=null;
+  const mine=JSON.stringify(groups);
+  if(text!==mine)try{
+    const theirs=tidy(JSON.parse(text));
+    groups=!base||base===mine?theirs:merge(tidy(JSON.parse(base)),groups,theirs);
+  }catch{return}
+  base=text;keep();
+  try{localStorage.setItem(KEY+'-base',base)}catch{}
+}
+function receive(text){
+  ready=true;
+  if(text==null){if(groups.some(g=>g.items.length))push();return}
+  if(typing()){held=text;return}
+  const before=JSON.stringify(groups);
+  absorb(text);
+  const now=JSON.stringify(groups);
+  if(now!==text)push();
+  if(now!==before){const a=document.activeElement;draw(a&&a.dataset.g)}
+}
+if(CLOUD){
+  new EventSource(CLOUD).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')receive(m.data)});
+  addEventListener('focusout',()=>setTimeout(()=>{if(held!=null&&!typing())receive(held)},400));
+}
 
 const ICON={
   todo:'<path d="M6 1v2M6 9v2M1 6h2M9 6h2M2.5 2.5l1.4 1.4M8.1 8.1l1.4 1.4M9.5 2.5 8.1 3.9M3.9 8.1 2.5 9.5"/>',
