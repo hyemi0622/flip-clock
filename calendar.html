@@ -6,6 +6,9 @@
 <title>달력</title>
 <style>
 :root{--card:#fcfbfb;--ink:#44464b;--sub:#7d7b77;--line:#eceae7;--band:#f2f0ee;--row:32px;--dot:28px}
+/* 노션이 다크 모드일 때만. color-scheme이 없으면 브라우저가 틀 뒤를 하얗게 칠한다 */
+:root{color-scheme:light dark;--raise:#fff;--on:#fff;--edge:#cbc8c3;--hint:#85827e;--ring:#bdbab5}
+@media (prefers-color-scheme:dark){:root{--card:#252525;--ink:#d9d7d3;--sub:#a19e99;--line:#3d3c3b;--band:#363534;--raise:#2e2d2d;--on:#232323;--edge:#6b6966;--hint:#918e89;--ring:#76736f}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{display:flex;flex-direction:column;gap:8px;overflow:hidden;color:var(--ink);font:13px/1.4 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
@@ -17,7 +20,7 @@ button{cursor:pointer}
 #title{white-space:nowrap;font-weight:600;padding:4px 6px;border-radius:8px}
 #title svg{margin-left:4px;transition:transform .2s}
 #title[aria-expanded=true] svg{transform:rotate(180deg)}
-.nav{display:flex;border:1px solid var(--line);border-radius:99px;background:#fff}
+.nav{display:flex;border:1px solid var(--line);border-radius:99px;background:var(--raise)}
 .nav button{width:28px;height:24px;display:grid;place-items:center;border-radius:99px}
 .nav button+button{position:relative}
 .nav button+button::before{content:"";position:absolute;left:0;top:7px;height:10px;width:1px;background:var(--line)}
@@ -26,18 +29,18 @@ button{cursor:pointer}
 .day{position:relative;height:var(--row);display:grid;place-items:center}
 .day i{position:relative;width:var(--dot);height:var(--dot);display:grid;place-items:center;border-radius:50%;font-style:normal;font-variant-numeric:tabular-nums}
 .day:hover i{background:var(--band)}
-.day.today i{box-shadow:inset 0 0 0 1.5px #bdbab5;font-weight:600}
+.day.today i{box-shadow:inset 0 0 0 1.5px var(--ring);font-weight:600}
 .day.band::before{content:"";position:absolute;inset:calc(50% - var(--dot)/2) 0;background:var(--band)}
 .day.from::before{left:calc(50% - 14px);border-radius:14px 0 0 14px}
 .day.to::before{right:calc(50% - 14px);border-radius:0 14px 14px 0}
 .day.from.to::before{border-radius:14px}
-.day.sel i{background:var(--ink);color:#fff;box-shadow:none}
+.day.sel i{background:var(--ink);color:var(--on);box-shadow:none}
 .day.has::after{content:"";position:absolute;bottom:calc(50% - 10px);left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--sub)}
-.day.sel.has::after{background:#fff}
+.day.sel.has::after{background:var(--on)}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 0}
 .months button{height:38px;border-radius:12px}
 .months button:hover{background:var(--band)}
-.months .sel{background:var(--ink)!important;color:#fff}
+.months .sel{background:var(--ink)!important;color:var(--on)}
 #list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:none;word-break:keep-all}
 #list::-webkit-scrollbar{display:none}
 #list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
@@ -55,14 +58,14 @@ button{cursor:pointer}
 .form{padding:12px 14px;display:grid;gap:8px}
 .form label{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:12px}
 .form label span{flex:none;width:44px}
-.form input{width:100%;min-width:0;height:28px;padding:0 8px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px}
+.form input{width:100%;min-width:0;height:28px;padding:0 8px;background:var(--raise);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px}
 .form .row{display:flex;justify-content:flex-end;gap:6px}
 .form .row button{height:28px;padding:0 12px;border-radius:99px}
-.form .ok{background:var(--ink);color:#fff}
-.menu{position:fixed;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 6px 20px #0000001a;display:grid}
+.form .ok{background:var(--ink);color:var(--on)}
+.menu{position:fixed;z-index:5;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 6px 20px #0000001a;display:grid}
 .menu button{padding:6px 14px;text-align:left;border-radius:8px}
 .menu button:hover{background:var(--card)}
-.toast{position:fixed;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}
+.toast{position:fixed;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}
 .toast button{margin-left:8px;text-decoration:underline}
 .flow,.flow body{height:auto}
 /* 노션 칸이 좁아져도 요일과 날짜가 잘리지 않게 */
@@ -86,9 +89,11 @@ button{cursor:pointer}
 <section id="list" aria-live="polite"></section>
 <script>
 const q=new URLSearchParams(location.search);
+// 링크로 고른 색은 라이트 모드에서만 쓴다. 다크 모드 색은 위 style에 있다
+const paint=(v,c)=>document.head.append(Object.assign(document.createElement('style'),{textContent:`@media not (prefers-color-scheme:dark){:root{${v}:${c}}}`}));
 for(const [k,v] of [['bg','--card'],['text','--ink']]){
   const c=(q.get(k)||'').replace('#','');
-  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))document.documentElement.style.setProperty(v,'#'+c);
+  if(/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c))paint(v,'#'+c);
 }
 // day.html 안에서는(?flow) 내용만큼 틀이 커진다
 const FLOW=q.has('flow');
