@@ -50,6 +50,10 @@ input::placeholder{color:#85827e}
 .toast{position:fixed;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}
 .toast button{margin-left:8px;text-decoration:underline}
 .flow,.flow body{height:auto}
+/* 노션 칸이 좁아져도 탭 글자가 밖으로 나가지 않게 */
+@media (max-width:200px){#tabs [role=tab]{padding:0 3px}#tabs [role=tab] svg{display:none}}
+@media (max-width:150px){#card{padding:10px 8px}#tabs [role=tab]{font-size:11px;padding:0 2px}.item{padding-left:8px}}
+@media (max-width:120px){#tabs [role=tab]{font-size:10px;letter-spacing:-.3px;padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
