@@ -32,7 +32,7 @@ button{cursor:pointer}
 .day.to::before{right:calc(50% - 14px);border-radius:0 14px 14px 0}
 .day.from.to::before{border-radius:14px}
 .day.sel i{background:var(--ink);color:#fff;box-shadow:none}
-.day.has::after{content:"";position:absolute;bottom:3px;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--sub)}
+.day.has::after{content:"";position:absolute;bottom:6px;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--sub)}
 .day.sel.has::after{background:#fff}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 0}
 .months button{height:38px;border-radius:12px}
@@ -95,7 +95,7 @@ function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return A
 let events=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(events))}catch{canSave=false}if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
 
-let today=iso(new Date()),view=parse(today),sel=null,months=false,editing=null; // editing: null | 'new' | 일정 id
+let today=iso(new Date()),view=parse(today),sel=today,months=false,editing=null; // editing: null | 'new' | 일정 id
 view.setDate(1);
 const on=day=>events.filter(e=>e.start<=day&&day<=(e.end||e.start)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const clock=t=>{const [h,m]=t.split(':').map(Number);return `${h<12?'오전':'오후'} ${h%12||12}:${String(m).padStart(2,'0')}`};
@@ -231,7 +231,7 @@ $('next').onclick=()=>move(1);
 $('title').onclick=()=>{months=!months;editing=null;draw()};
 addEventListener('resize',()=>{if(!editing)draw()});
 addEventListener('storage',e=>{if(e.key===KEY){events=load();if(!editing)draw()}});
-setInterval(()=>{const t=iso(new Date());if(t!==today){today=t;if(!editing)draw()}},30000);
+setInterval(()=>{const t=iso(new Date());if(t!==today&&!editing){const follow=sel===today;today=t;follow?pick(t):draw()}},30000);
 draw();
 </script>
 </body>
