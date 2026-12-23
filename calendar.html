@@ -87,6 +87,7 @@ button{cursor:pointer}
   <div id="body"></div>
 </section>
 <section id="list" aria-live="polite"></section>
+<script src="sync.js"></script>
 <script>
 const q=new URLSearchParams(location.search);
 // 링크로 고른 색은 라이트 모드에서만 쓴다. 다크 모드 색은 위 style에 있다
@@ -311,7 +312,7 @@ addEventListener('resize',()=>{if(!FLOW&&!editing)draw()});
 addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY){events=load();if(!editing)draw()}});
 setInterval(()=>{const t=iso(new Date());if(t!==today&&!editing){const follow=sel===today;today=t;follow?pick(t):draw()}},30000);
 draw();
-if(CLOUD)new EventSource(CLOUD).addEventListener('put',e=>{const m=JSON.parse(e.data);if(m.path==='/')receive(m.data)});
+if(CLOUD)listen(DB,`rooms/${ROOM}/calendar`,receive,()=>{ready=false});
 </script>
 </body>
 </html>
