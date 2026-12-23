@@ -38,7 +38,9 @@ button{cursor:pointer}
 .months button{height:38px;border-radius:12px}
 .months button:hover{background:var(--band)}
 .months .sel{background:var(--ink)!important;color:#fff}
-#list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#dcd9d5 transparent;word-break:keep-all}
+#list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:none;word-break:keep-all}
+#list::-webkit-scrollbar{display:none}
+#list.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
 #list:empty{display:none}
 .ev,.form,.add{flex:none;background:var(--card);border-radius:16px}
 .ev{display:flex;align-items:center;padding:10px 6px 10px 16px;animation:up .22s ease-out both}
@@ -103,7 +105,8 @@ const short=s=>{const d=parse(s);return `${d.getMonth()+1}.${d.getDate()}`};
 
 const weeksIn=()=>Math.ceil((view.getDay()+new Date(view.getFullYear(),view.getMonth()+1,0).getDate())/7);
 // 틀이 낮으면 날짜를 눌렀을 때 그 주만 남기고 접어서 일정이 보이게 한다
-const folded=()=>!!sel&&!months&&innerHeight<74+weeksIn()*32+150;
+const need=()=>on(sel).length*64+38+(editing?170:0);
+const folded=()=>!!sel&&!months&&innerHeight<82+weeksIn()*32+need();
 
 function draw(){
   if(sel&&!months&&sel.slice(0,7)!==iso(view).slice(0,7))sel=null;
@@ -142,7 +145,10 @@ function draw(){
     body.append(g);
   }
   drawList();
+  more();
 }
+const more=()=>{const l=$('list');l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>4)};
+$('list').addEventListener('scroll',more);
 function pick(day){sel=day;editing=null;if(day){view=parse(day);view.setDate(1)}draw()}
 
 function drawList(){
@@ -155,7 +161,7 @@ function drawList(){
     const sub=[e.end&&e.end>e.start?`${short(e.start)} - ${short(e.end)}`:'',e.time?clock(e.time):'하루 종일',e.memo].filter(Boolean).join(' • ');
     t.append(el('span','',sub));
     c.append(t,dots(`${e.title} 메뉴`,[
-      ['수정',()=>{editing=e.id;drawList()}],
+      ['수정',()=>{editing=e.id;draw()}],
       ['삭제',()=>{const before=events;events=events.filter(x=>x.id!==e.id);save();draw();toast('지웠어요',()=>{events=before;save();draw()})}]
     ]));
     box.append(c);
@@ -163,7 +169,7 @@ function drawList(){
   if(editing==='new')box.append(form());
   else if(!editing){
     const a=el('button','add',on(sel).length?'+ 일정 추가':'일정이 없어요. + 추가');
-    a.onclick=()=>{editing='new';drawList()};
+    a.onclick=()=>{editing='new';draw()};
     box.append(a);
   }
 }
