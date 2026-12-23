@@ -43,6 +43,20 @@ input::placeholder{color:#85827e}
 .dots:hover{background:var(--band)}
 .addg{padding:6px 4px;color:var(--sub);font-size:12px}
 .addg:hover{color:var(--ink)}
+#tabs .log{flex:0 0 28px;padding:0}
+.week{display:flex;align-items:center;justify-content:space-between;height:26px;font-weight:600;font-size:12px;white-space:nowrap}
+.week button{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;color:var(--sub)}
+.week button:hover{background:var(--band)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);margin:2px 0 6px}
+.days button{position:relative;height:30px;padding-bottom:5px;border-radius:9px;font-size:11px;color:var(--sub)}
+.days button:hover{background:var(--band)}
+.days [aria-pressed=true]{background:var(--ink)!important;color:#fff}
+.days .has::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.week :disabled,.days :disabled{opacity:.35;pointer-events:none}
+.past{padding:4px 0 2px;font-weight:600}
+.past~.item{padding-left:0}
+.past~.item .check{pointer-events:none}
+.past~.item .text{cursor:auto}
 .empty{padding:28px 0;text-align:center;color:var(--sub)}
 .menu{position:fixed;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 6px 20px #0000001a;display:grid}
 .menu button{padding:6px 14px;text-align:left;border-radius:8px}
@@ -51,10 +65,13 @@ input::placeholder{color:#85827e}
 .toast button{margin-left:8px;text-decoration:underline}
 .flow,.flow body{height:auto}
 /* 노션 칸이 좁아져도 탭 글자가 밖으로 나가지 않게 */
-@media (max-width:200px){#tabs [role=tab]{padding:0 3px;gap:3px}}
+@media (max-width:225px){#tabs [role=tab]{padding:0 3px;gap:3px}#tabs .log{flex-basis:24px}}
+@media (max-width:190px){#tabs [role=tab]{font-size:11px;padding:0 2px}#tabs .log{flex-basis:20px}}
 @media (max-width:170px){#card{padding:10px 8px}#tabs [role=tab]{font-size:11px;padding:0 2px}#tabs svg{width:10px;height:10px}.item{padding-left:8px}}
-@media (max-width:142px){#tabs [role=tab]{font-size:10px;letter-spacing:-.3px;padding:0 1px;gap:2px}#tabs svg{width:9px;height:9px}}
-@media (max-width:122px){#tabs svg{display:none}}
+@media (max-width:160px){#tabs [role=tab]{font-size:10px;letter-spacing:-.3px;padding:0 1px;gap:2px}#tabs svg{width:9px;height:9px}#tabs .log{flex-basis:16px}}
+@media (max-width:140px){#tabs [role=tab]:not(.log) svg{display:none}}
+@media (max-width:145px){.week{font-size:11px;letter-spacing:-.4px}.week button{width:16px}}
+@media (max-width:118px){#tabs [role=tab]{font-size:9px;letter-spacing:-.5px;padding:0}#tabs .log{flex-basis:12px}.week{font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -81,10 +98,13 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fresh=()=>['Morning','Workload','Night'].map(name=>({id:name.toLowerCase(),name,open:true,items:[]}));
 let canSave=true;
-const tidy=a=>{if(!Array.isArray(a))return fresh();for(const g of a)for(const i of g.items||=[])if(i.state!=='done')i.state='todo';return a};
+// 할 일마다 적은 날짜(day)가 붙는다. 메인에는 오늘 것만 보이고, 지난 날 것은 지우지 않고 저장 탭에서 보여준다
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date()),at=s=>{const [y,m,d]=s.split('-');return new Date(y,m-1,d)},shift=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return ymd(d)};
+const tidy=a=>{if(!Array.isArray(a))return fresh();for(const g of a)for(const i of g.items||=[]){if(i.state!=='done')i.state='todo';if(!/^\d{4}-\d\d-\d\d$/.test(i.day))i.day=today()}return a};
 // 예전 위젯에 적어둔 목록은 혜미 것으로 이어받는다
 function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)??(ID==='hyemi'?localStorage.getItem('widget-todo-v1'):null)))}catch{canSave=false;return fresh()}}
-let groups=load(),tab='todo';
+let groups=load(),tab='todo',shown=today(),pick=shift(shown,-1);
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(groups))}catch{canSave=false}}
 function save(){if(held!=null){absorb(held);setTimeout(()=>{if(!typing())draw(document.activeElement?.dataset.g)})}keep();if(CLOUD)push();else if(!canSave)toast('이 브라우저에서는 저장이 안 돼요')}
 
@@ -97,7 +117,7 @@ function merge(was,mine,theirs){
   for(const m of mine){
     const t=find(theirs,m),w=find(was,m);
     if(!t){if(!w||!same(m,w))out.push(m)}
-    else if(m.items)out.push({...t,name:w&&m.name===w.name?t.name:m.name,open:w&&m.open===w.open?t.open:m.open,items:merge(w?w.items:[],m.items,t.items)});
+    else if(m.items)out.push({...t,name:w&&m.name===w.name?t.name:m.name,open:w&&m.open===w.open?t.open:m.open,gone:w&&m.gone===w.gone?t.gone:m.gone,items:merge(w?w.items:[],m.items,t.items)});
     else out.push(w&&same(m,w)?t:m);
   }
   for(const t of theirs)if(!find(mine,t)&&!find(was,t))out.push(t);
@@ -138,24 +158,32 @@ if(CLOUD){
 
 const ICON={
   todo:'<path d="M6 1v2M6 9v2M1 6h2M9 6h2M2.5 2.5l1.4 1.4M8.1 8.1l1.4 1.4M9.5 2.5 8.1 3.9M3.9 8.1 2.5 9.5"/>',
-  done:'<path d="m2 6.5 2.6 2.6L10 3.4"/>'
+  done:'<path d="m2 6.5 2.6 2.6L10 3.4"/>',
+  log:'<path d="M1.5 2h9v2.4h-9zM2.3 4.4V10h7.4V4.4M4.8 6.5h2.4"/>'
 };
 const svg=p=>`<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TICK='<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.8 5.3 2.2 2.2 4.2-4.8"/></svg>';
 const enter=(node,fn)=>node.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}});
 
 const more=()=>{const l=$('list');l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>4)};
 $('list').addEventListener('scroll',more);
 function draw(focus){
+  shown=today();
   const tabs=$('tabs');tabs.replaceChildren();
   for(const [k,name] of [['todo','To do'],['done','Completed']]){
     const b=el('button');b.innerHTML=svg(ICON[k]);b.append(name);
     b.setAttribute('role','tab');b.setAttribute('aria-selected',k===tab);
     b.onclick=()=>{tab=k;draw()};tabs.append(b);
   }
+  const l=el('button','log');l.innerHTML=svg(ICON.log);l.title='지난 투두';
+  l.setAttribute('role','tab');l.setAttribute('aria-label','지난 투두');l.setAttribute('aria-selected',tab==='log');
+  l.onclick=()=>{tab='log';pick=shift(shown,-1);draw()};tabs.append(l);
+  if(tab==='log')return drawLog();
   const list=$('list'),top=list.scrollTop;list.replaceChildren();
   let count=0;
   for(const g of groups){
-    const items=g.items.filter(i=>i.state===tab);count+=items.length;
+    if(g.gone)continue;
+    const items=g.items.filter(i=>i.day===shown&&i.state===tab);count+=items.length;
     if(tab!=='todo'&&!items.length)continue;
     const h=el('div','group'),c=el('button','caret'),n=el('input');
     c.innerHTML='<svg width="9" height="7" fill="currentColor"><path d="M.8 1h7.4L4.5 6.2z"/></svg>';
@@ -168,14 +196,18 @@ function draw(focus){
     p.innerHTML=svg('<path d="M6 2v8M2 6h8"/>');
     p.onclick=()=>{if(!g.open){g.open=true;save()}draw(g.id)};
     h.append(c,n);if(tab==='todo')h.append(p);
-    h.append(dots(`${g.name} 메뉴`,[['묶음 삭제',()=>remove(()=>{groups=groups.filter(x=>x!==g)})]]));
+    h.append(dots(`${g.name} 메뉴`,[['묶음 삭제',()=>remove(()=>{
+      // 지난 기록이 있는 묶음은 메인에서만 빼고 기록은 남긴다
+      g.items=g.items.filter(i=>i.day!==shown);
+      if(g.items.length)g.gone=true;else groups=groups.filter(x=>x!==g);
+    })]]));
     list.append(h);
     if(!g.open)continue;
     for(const i of items)list.append(row(g,i));
     if(tab==='todo'){
       const r=el('div','item new'),x=el('span','check'),t=el('input');
       t.placeholder='할 일 추가';t.maxLength=200;t.dataset.g=g.id;t.setAttribute('aria-label',`${g.name}에 할 일 추가`);
-      const add=again=>{const v=t.value.trim();if(!v)return;t.value='';g.items.push({id:id(),text:v,state:'todo'});save();draw(again&&g.id)};
+      const add=again=>{const v=t.value.trim();if(!v)return;t.value='';g.items.push({id:id(),text:v,state:'todo',day:today()});save();draw(again&&g.id)};
       enter(t,()=>add(true));
       t.onblur=()=>{if(!t.isConnected)return;if(t.value.trim())setTimeout(()=>add(false),150);else setTimeout(()=>{r.classList.remove('open');more()},150)};
       r.append(x,t);list.append(r);
@@ -193,9 +225,37 @@ function draw(focus){
   if(f){f.closest('.new').classList.add('open');f.focus({preventScroll:true});f.closest('.new').scrollIntoView({block:'nearest'})}
   more();
 }
+function drawLog(){
+  const list=$('list');list.replaceChildren();list.classList.remove('tight');
+  const has=new Set(groups.flatMap(g=>g.items.map(i=>i.day))),first=shift(pick,-at(pick).getDay()),d=at(pick);
+  const go=n=>{const b=el('button');b.innerHTML=svg(n<0?'<path d="M7.5 2.5 4 6l3.5 3.5"/>':'<path d="M4.5 2.5 8 6 4.5 9.5"/>');
+    b.setAttribute('aria-label',n<0?'지난주':'다음 주');
+    b.disabled=n<0?![...has].some(x=>x<first):shift(first,7)>shown;
+    b.onclick=()=>{const p=shift(pick,n*7);pick=p>shown?shown:p;draw()};return b};
+  const w=el('div','week');w.append(go(-1),el('span','',`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`),go(1));
+  const days=el('div','days');
+  [...'일월화수목금토'].forEach((name,n)=>{
+    const day=shift(first,n),b=el('button',has.has(day)?'has':'',name);
+    b.setAttribute('aria-label',`${name}요일 ${day}`);b.setAttribute('aria-pressed',day===pick);b.disabled=day>shown;
+    b.onclick=()=>{pick=day;draw()};days.append(b);
+  });
+  list.append(w,days);
+  let any=false;
+  for(const g of groups){
+    const items=g.items.filter(i=>i.day===pick);if(!items.length)continue;
+    any=true;list.append(el('div','past',g.name));
+    for(const i of items){
+      const r=el('div','item'+(i.state==='done'?' done':'')),c=el('span','check');
+      c.innerHTML=TICK;c.setAttribute('role','img');c.setAttribute('aria-label',i.state==='done'?'끝냄':'못 끝냄');c.setAttribute('aria-checked',i.state==='done');
+      r.append(c,el('div','text',i.text));list.append(r);
+    }
+  }
+  if(!any)list.append(el('p','empty','적어둔 게 없어요'));
+  list.scrollTop=0;more();
+}
 function row(g,i){
   const r=el('div','item'+(i.state==='done'?' done':'')),c=el('button','check'),t=el('div','text',i.text);
-  c.innerHTML='<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.8 5.3 2.2 2.2 4.2-4.8"/></svg>';
+  c.innerHTML=TICK;
   c.setAttribute('role','checkbox');c.setAttribute('aria-checked',i.state==='done');c.setAttribute('aria-label',i.text);
   c.onclick=()=>{
     const was=i.state;i.state=was==='done'?'todo':'done';save();
@@ -240,6 +300,9 @@ function toast(text,undo){
 }
 addEventListener('resize',()=>{if(!FLOW&&!typing()&&document.activeElement.tagName!=='INPUT')draw()});
 addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY&&!typing()){groups=load();draw()}});
+// 켜둔 채로 자정이 지나도 새 날 화면으로 바뀐다
+const roll=()=>{if(shown!==today()&&!typing())draw()};
+setInterval(roll,15000);document.addEventListener('visibilitychange',roll);
 draw();
 </script>
 </body>
