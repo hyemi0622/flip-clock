@@ -310,7 +310,11 @@ $('next').onclick=()=>move(1);
 $('title').onclick=()=>{months=!months;editing=null;draw()};
 addEventListener('resize',()=>{if(!FLOW&&!editing)draw()});
 addEventListener('storage',e=>{if(!CLOUD&&e.key===KEY){events=load();if(!editing)draw()}});
-setInterval(()=>{const t=iso(new Date());if(t!==today&&!editing){const follow=sel===today;today=t;follow?pick(t):draw()}},30000);
+// 날짜가 바뀌면 어느 날을 보고 있었든 오늘로 옮긴다(적는 중이면 다 적은 뒤에). 화면을 다시 볼 때도 바로 확인
+const roll=()=>{const t=iso(new Date());if(t!==today&&!editing){today=t;months=false;pick(t)}};
+setInterval(roll,5000);
+document.addEventListener('visibilitychange',roll);
+for(const w of ['focus','pageshow'])addEventListener(w,roll);
 draw();
 if(CLOUD)listen(DB,`rooms/${ROOM}/calendar`,receive,()=>{ready=false});
 </script>
