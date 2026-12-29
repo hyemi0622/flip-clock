@@ -197,3 +197,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.wi:focus-visibl
 .aw .from{margin-top:4px}
 /* 책 기록 저장 */
 .foot-save{flex:none;display:flex;justify-content:flex-end;margin:0 -20px 0 -22px;padding:11px 20px 13px;border-top:1px solid var(--line)}.foot-save .pill{padding:6px 20px}
+/* 폰 책장: 책등을 눕혀 쌓기 */
+.pc .head{padding-bottom:8px;border-bottom:1.5px solid var(--title)}.pc .head b{font-size:19px;letter-spacing:-.3px}.ib:disabled{opacity:.3;cursor:default}
+.sum{flex:none;display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:9px 0 12px}.sum b{color:var(--title)}
+.pile{flex:1;min-height:0;display:flex;flex-direction:column;border-bottom:1.5px solid var(--plank)}.heap{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 0}
+.lie{position:relative;flex:none;left:0;transition:transform .15s}.lie:hover{transform:translateX(7px)}
+.lie .sp,.lie .sp:hover{position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform-origin:0 0;transform:translateY(var(--t)) rotate(-90deg);transition:none;border-radius:2px}
+.lie .sp img,.lie .sp.real::after,.lie .sp.crop::after{border-radius:2px}.lie .sp span{text-orientation:sideways}.lie .sp.crop span{inset:10px 0 auto;height:auto;max-height:calc(100% - 20px);width:14px;padding:6px 0}.lie .sp.real,.lie .sp.crop{box-shadow:0 1px 3px var(--shade)}
+.lie .sp::before{content:none}.lie.fav::after{content:"♥";position:absolute;right:-15px;top:0;bottom:0;display:flex;align-items:center;font-size:9px;color:var(--heart)}
