@@ -183,3 +183,8 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
 .modal .facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}.modal .facts .f{grid-template-columns:1fr}
 @media (max-width:440px),(max-height:280px){.veil{padding:12px}.modal{padding:10px 14px 0 16px}}
 @media (max-width:440px){.three{gap:16px 18px}.now{gap:16px}.modal .bk{gap:16px 14px}.modal .bk>.side>.tabs{gap:6px}.modal .bk>.side>.tabs .pill{padding:4px 9px;font-size:11.5px}}
+/* 눌렀을 때 테두리가 창 끝에서 잘리지 않게 안쪽에 그린다 */
+.modal .in{padding-left:5px;padding-right:5px;margin:0 -5px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,.wi:focus-visible,.ql:focus-visible,.res:focus-visible{outline-offset:-2px!important;border-radius:9px}
+.find:focus-visible{border-radius:99px}.t3:focus-visible{border-radius:14px}
+.t1:focus-visible,.t2:focus-visible{outline:0;border-radius:0;box-shadow:0 2px 0 var(--edge)}
