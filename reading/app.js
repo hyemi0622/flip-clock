@@ -430,9 +430,9 @@ async function share(name,make){
   const m=modal(name+' 저장');m.append(el('div','empty','그리는 중...'));
   try{
     const shots=await make(),row=el('div','shots');row.style.maxWidth='none';
-    const save=s=>{const a=el('a');a.href=s.url;a.download=s.name+'.png';document.body.append(a);a.click();a.remove()};
-    for(const s of shots){const b=await new Promise(r=>s.canvas.toBlob(r,'image/png'));s.url=URL.createObjectURL(b);const i=new Image();i.src=s.url;i.alt=s.name;row.append(el('figure','',i,btn('pill',()=>save(s),'저장')))}
-    if(!m.isConnected)return;m.replaceChildren(row,el('div','row',btn('pill go',async()=>{for(const s of shots){save(s);await new Promise(r=>setTimeout(r,400))}},'모두 저장')),el('p','dim','저장이 안 되면 그림을 오른쪽 클릭(폰은 길게 누르기)해서 저장해주세요.'));
+    const framed=self!==top,save=s=>{if(framed)return void window.open(s.url,'_blank');const a=el('a');a.href=s.url;a.download=s.name+'.png';document.body.append(a);a.click();a.remove()};
+    for(const s of shots){const b=await new Promise(r=>s.canvas.toBlob(r,'image/png'));s.url=URL.createObjectURL(b);const i=new Image();i.src=s.url;i.alt=s.name;row.append(el('figure','',i,btn('pill',()=>save(s),framed?'새 탭에서 열기':'저장')))}
+    if(!m.isConnected)return;m.replaceChildren(row,framed?'':el('div','row',btn('pill go',async()=>{for(const s of shots){save(s);await new Promise(r=>setTimeout(r,400))}},'모두 저장')),el('p','dim',framed?'새 탭에서 그림을 오른쪽 클릭(폰은 길게 누르기)해서 저장해주세요.':'저장이 안 되면 그림을 오른쪽 클릭(폰은 길게 누르기)해서 저장해주세요.'));
   }catch(e){console.error(e);m.replaceChildren(el('div','empty','그림을 만들지 못했어요. 다시 해주세요'))}
 }
 let tt;
