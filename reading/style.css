@@ -125,7 +125,7 @@ button{cursor:pointer;text-align:inherit}
 .aw .q{max-height:none;overflow:visible;display:block}.aw .q span{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .aw .q{margin-top:14px}
 .grid{align-items:start}
-.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:4px 28px}
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
 #find{margin-bottom:10px}.shots{scrollbar-width:thin}
 .head small,.head .dim{white-space:nowrap}.head b{min-width:0}
 
