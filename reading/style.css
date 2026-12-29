@@ -39,7 +39,7 @@ button{cursor:pointer;text-align:inherit}
 .drop{outline:2px dashed var(--heart);outline-offset:4px}
 .now{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .now .stage{flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
-.now .cv{height:min(100%,190px);cursor:grab}
+.now .stage{container-type:size}.now .cv{height:min(100cqh,190px,(100cqw - 60px)*1.5);cursor:grab}
 .now .one{max-width:100%;font-weight:600}
 .bar{height:4px;border-radius:9px;background:var(--band);overflow:hidden;width:100%}.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
 .prog{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--sub)}
@@ -117,7 +117,7 @@ button{cursor:pointer;text-align:inherit}
 .res{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border-radius:10px}.res:hover{background:var(--band)}.res .cv{width:34px}.res>div{min-width:0;flex:1}.res small{display:block;color:var(--sub);font-size:11.5px}
 .shots{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px}.shots figure{flex:none;text-align:center}.shots img{height:min(52vh,320px);border-radius:8px;box-shadow:0 3px 10px var(--shade);display:block;margin-bottom:8px}
 .toast{position:fixed;z-index:40;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--on);border-radius:99px;padding:7px 14px;font-size:12px;white-space:nowrap}.toast button{margin-left:8px;text-decoration:underline}
-@media (max-width:520px){
+@media (max-width:440px){
   .three{grid-template-columns:1fr 1fr;overflow-y:auto;scrollbar-width:none;gap:12px 14px}.three>section:first-child{grid-column:1/-1;min-height:215px}
   .aw{grid-template-columns:1fr 1fr;overflow-y:auto;scrollbar-width:none}.two{grid-template-columns:1fr;overflow-y:auto}.two>section{min-height:auto}.two .scroll{overflow:visible}
   .card{padding:12px}.sp span{font-size:9px}
