@@ -154,17 +154,18 @@ const credit=()=>books().some(b=>b.yid)?el('small','credit','도서 정보 제�
 const views={
 panel(){
   const Y=String(new Date().getFullYear()),all=books(),now=all.filter(b=>b.status==='now').sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.added||0)-(b.added||0)),read=done().filter(b=>yearOf(b)===Y);
-  const x=dayPick(quotes(),shift),xb=x&&book(x.book),Q=btn('quote',()=>{shift++;render()});
-  x?Q.append(el('p','',x.text),el('small','',xb?el('b','',xb.title):null,[xb?.author,x.page?x.page+'p':''].filter(Boolean).map(t=>' · '+t).join(''))):Q.append(el('p','dim','마음에 남은 문장을 책 안에 적어두면 여기에 매일 하나씩 나와요'));
+  const x=dayPick(quotes(),shift),Q=btn('quote',()=>{shift++;render()});
+  x?Q.append(el('p','',x.text),el('small','',source(x))):Q.append(el('p','dim','마음에 남은 문장을 책 안에 적어두면 여기에 매일 하나씩 나와요'));
   const zone=(node,status)=>{node.dataset.zone=status;return node};
   if(front){const k=now.findIndex(b=>b.id===front);if(k>=0){turn=k;front=null}}
   // 읽는 중
-  const s1=zone(el('section','',lab('reading now',ib('plus','읽는 책 추가',()=>add('now')))),'now');
+  const s1=zone(el('section','',lab('reading now',now.length>1?el('span','dim',`${turn%now.length+1}/${now.length}`):null)),'now');
   if(now.length){
     const k=turn%now.length,b=now[k],total=num(b.pages),at=num(b.at),pc=total?Math.min(100,Math.round(at/total*100)):0,bar=el('div','bar',el('i'));bar.firstChild.style.width=pc+'%';
-    const many=now.length>1,dots=el('div','dots',...(many?now.map((o,n)=>{const d=btn(n===k?'on':'',()=>{turn=n;render()});d.setAttribute('aria-label',o.title);return d}):[]));
-    s1.append(el('div','now',dots,el('div','stage',many?ib('left','이전 책',()=>{turn=k+now.length-1;render()}):null,drag(open(btn('',null,cover(b)),b),b),many?ib('right','다음 책',()=>{turn=k+1;render()}):null),
-      el('div','one',b.title),el('small','one dim',b.author||''),btn('far',()=>progress(b),bar,el('span','prog',el('span','',total?`${at} / ${total}p`:'쪽수 적기'),el('span','',pc+'%')))));
+    const many=now.length>1;
+    s1.append(el('div','now',el('div','stage',many?ib('left','이전 책',()=>{turn=k+now.length-1;render()}):null,drag(open(btn('',null,cover(b)),b),b),many?ib('right','다음 책',()=>{turn=k+1;render()}):null),
+      el('div','one',b.title),bar,el('div','prog',btn('',()=>progress(b),total?`${at} / ${total}쪽`:'쪽수 적기'),el('span','',pc+'%')),
+      el('div','row',btn('pill',()=>progress(b),'어디까지?'),btn('pill go',()=>drop(b.id,'done'),'다 읽었어'))));
   }else s1.append(el('div','empty','읽고 싶은 책을 여기로 끌어오면 읽기 시작!'));
   // 읽고 싶은
   const w=el('div','wish scroll'),wish=wishes();
@@ -174,10 +175,11 @@ panel(){
   // 올해
   const goal=num(D.years?.[Y]?.goal),pages=read.reduce((n,b)=>n+num(b.pages),0),top=f=>{const m={};for(const b of read){const k=f(b);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]};
   const tm=top(b=>+b.end.slice(5,7)),tg=top(b=>b.genre),mon=read.filter(b=>b.end.slice(0,7)===iso().slice(0,7)).length,per=goal?Math.min(100,Math.round(read.length/goal*100)):0,gb=el('div','bar',el('i'));gb.firstChild.style.width=per+'%';
-  const st=(k,v,t)=>el('div','',el('span','',k),el('b','',String(v)),t?el('small','',t):null);
-  const s3=zone(el('section','',lab('this year',ib('gear','설정',settings)),el('div','stat scroll',btn('big',()=>settings(),el('b','',String(read.length)),el('small','',goal?` / ${goal}권`:' 권 · 목표 정하기'),el('span','gap'),goal?el('small','',per+'%'):null),gb,st('읽은 페이지',pages.toLocaleString(),'p'),st('가장 많이 읽은 달',tm?tm[0]+'월':'-',tm?` · ${tm[1]}권`:''),st('이번 달',mon,'권'),st('가장 많이 읽은 분야',tg?tg[0]:'-',tg?` · ${tg[1]}권`:''))),'done');
+  const st=(k,v)=>el('div','',el('span','',k),el('b','',v));
+  const s3=zone(el('section','',lab('this year'),el('div','stat scroll',btn('big',()=>settings(),String(read.length),el('small','',goal?` / ${goal}권`:' 권 · 목표 정하기')),gb,st('읽은 쪽수',pages.toLocaleString()+'쪽'),st('이번 달',mon+'권'),st('가장 많이 읽은 달',tm?`${tm[0]}월 · ${tm[1]}권`:'-'),st('가장 많이 읽은 분야',tg?`${tg[0]} · ${tg[1]}권`:'-'))),'done');
+  const head=el('div','head',el('b','','my reading ♡'),el('small','',Y),el('span','gap'),ib('plus','책 추가',()=>add('now')),ib('gear','설정',settings));
   const ex=all.some(b=>b.ex)?el('div','note',el('span','','지금은 예시 책이 들어 있어요.'),btn('',clearEx,'예시 비우기')):!all.length?el('div','note',btn('',fillEx,'예시 책 넣어보기')):null;
-  return el('div','card panel',Q,el('div','three',s1,s2,s3),ex);
+  return el('div','card panel',head,Q,el('div','three',s1,s2,s3),ex);
 },
 cal(){
   view||=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -212,7 +214,7 @@ shelf(){
       el('div','foot',raise('인생책',fav),raise('하트 다섯 개',five),el('span','','읽은 쪽수 ',el('b','',bs.reduce((n,b)=>n+num(b.pages),0).toLocaleString())),btn('letter',()=>letter(Y),info.letter||'나에게 한마디 적기'))));
   }
   const wrap=el('div','scroll',box);wrap.style.cssText='flex:1;min-height:0;padding-top:4px';
-  return el('div','card cal',el('div','head',el('b','','shelf of years')),wrap);
+  return el('div','card cal',el('div','head',el('b','','shelf of years ♡')),wrap);
 },
 all(){
   const bs=done(),W=Math.max(200,innerWidth-44),wide=b=>Math.max(13,Math.min(30,Math.round(9+(num(b.pages)||220)/32)))+1;
@@ -230,28 +232,26 @@ all(){
   const per=Math.max(1,Math.min(4,Math.floor((innerHeight-66)/140))),pages=Math.max(1,Math.ceil(rows.length/per));page=Math.max(0,Math.min(page,pages-1));
   const box=el('div','scroll');box.style.cssText='flex:1;min-height:0;display:flex;flex-direction:column;gap:12px';
   if(bs.length)for(const r of rows.slice(page*per,page*per+per))box.append(el('div','shelf',...r));else box.append(el('div','empty','다 읽은 책이 모두 여기에 모여요'));
-  return el('div','card cal',el('div','head',el('b','','all my books'),el('small','',choosing?'표지로 세울 책을 눌러줘요 (한 해에 두 권)':bs.length+'권'),el('span','gap'),pages>1?ib('left','이전',()=>{page--;render()}):null,pages>1?el('small','',`${page+1}/${pages}`):null,pages>1?ib('right','다음',()=>{page++;render()}):null,ib('heart','표지로 세울 책 고르기',()=>{choosing=!choosing;render()},choosing)),box);
+  return el('div','card cal',el('div','head',el('b','','all my books ♡'),el('small','',choosing?'표지로 세울 책을 눌러줘요 (한 해에 두 권)':bs.length+'권'),el('span','gap'),pages>1?ib('left','이전',()=>{page--;render()}):null,pages>1?el('small','',`${page+1}/${pages}`):null,pages>1?ib('right','다음',()=>{page++;render()}):null,ib('heart','표지로 세울 책 고르기',()=>{choosing=!choosing;render()},choosing)),box);
 },
 awards(){
   const ys=years();year=ys.includes(year)?year:ys[0];const A=D.awards?.[year]||{},read=done().filter(b=>yearOf(b)===year),go=n=>{year=ys[ys.indexOf(year)-n]||year;render()};
   const say=(key,ph,old)=>btn('say'+(A[key]||old?'':' dim'),()=>{const t=input('area',A[key]||old||'',null,{maxLength:300}),m=modal(ph);m.append(field('한마디',t),el('p','',' '),el('div','row',btn('pill go',()=>{const v=t.value.trim();closeModal();patch('awards',year,{[key]:v})},'저장')));t.focus()},A[key]||old||'한마디 적기');
   const sec=(name,pick,body,foot)=>el('section','',lab(name,ib('plus',name+' 고르기',pick)),el('div','body',...body),foot);
   const blank=pick=>[btn('blank',pick,'고르기')];
-  const one=(key,name,pool)=>{const b=book(A[key]),pick=()=>choose(name,pool,i=>patch('awards',year,{[key]:i}));return sec(name,pick,b?[cbtn(b),el('b','',b.title),el('small','dim',b.author||''),b.pub?el('small','dim',b.pub):null]:blank(pick),b?say(key+'T',name,b.memo):null)};
-  const qq=D.quotes?.[A.quote],pq=()=>chooseQuote(i=>patch('awards',year,{quote:i})),qs=sec('올해의 구절',pq,qq?[el('div','q',qq.text),btn('from dim',()=>book(qq.book)&&openBook(qq.book),source(qq))]:blank(pq),qq?say('quoteT','올해의 구절'):null);
+  const one=(key,name,pool)=>{const b=book(A[key]),pick=()=>choose(name,pool,i=>patch('awards',year,{[key]:i}));return sec(name,pick,b?[cbtn(b),el('b','',b.title),el('small','dim',b.author||'')]:blank(pick),b?say(key+'T',name,b.memo):null)};
+  const qq=D.quotes?.[A.quote],pq=()=>chooseQuote(i=>patch('awards',year,{quote:i})),qs=sec('올해의 문장',pq,qq?[el('div','q',el('span','',qq.text)),btn('from dim',()=>book(qq.book)&&openBook(qq.book),source(qq))]:blank(pq),qq?say('quoteT','올해의 문장'):null);
   const who=A.author,his=done().filter(b=>who&&b.author===who);
-  const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.onchange=async()=>{if(!file.files[0])return;try{patch('awards',year,{pic:await shrink(file.files[0])})}catch{toast('이 사진은 열 수 없어요')}};
-  const face=btn('face',()=>file.click(),okUrl(A.pic)?Object.assign(new Image(),{src:A.pic,alt:''}):[...(who||' ')][0]);face.title='누르면 작가 사진을 넣을 수 있어요';
-  const as=sec('올해의 작가',chooseAuthor,who?[face,file,el('b','',who),el('small','dim',`지금까지 ${his.length}권`),el('div','minis',...his.slice(0,14).map(cbtn))]:blank(chooseAuthor),who?say('authorT','올해의 작가'):null);
+  const as=sec('올해의 작가',chooseAuthor,who?[okUrl(A.pic)?el('div','face',Object.assign(new Image(),{src:A.pic,alt:''})):null,el('div','name',who),el('small','dim',`지금까지 ${his.length}권`),el('div','minis',...his.slice(0,14).map(cbtn))]:blank(chooseAuthor),who?say('authorT','올해의 작가'):null);
   function chooseAuthor(){const m=modal('올해의 작가'),names=[...new Set(read.map(b=>b.author).filter(Boolean))],set=n=>{closeModal();patch('awards',year,n===A.author?{author:n}:{author:n,pic:null,authorT:null})};if(!names.length)m.append(el('div','empty','이 해에 다 읽은 책이 아직 없어요'));for(const n of names)m.append(btn('ql',()=>set(n),n,el('small','',done().filter(b=>b.author===n).map(b=>b.title).join(', '))));none(m,()=>set(null))}
   const any=A.lit||A.non||A.quote||A.author,g=el('div','aw scroll',one('lit','올해의 문학',read.filter(b=>LIT.includes(b.genre))),one('non','올해의 비문학',read.filter(b=>!LIT.includes(b.genre))),qs,as);
-  return el('div','card cal',el('div','head',el('b','',`${year} awards`),el('span','gap'),any?ib('share','이미지로 저장',()=>share(`${year} 어워드`,()=>awardShots(year,{lit:book(A.lit),non:book(A.non),quote:qq&&{text:qq.text,from:source(qq),color:colorOf(book(qq.book)||{title:qq.text})},author:who&&{name:who,books:his}},colorOf))):null,ib('left','이전 해',()=>go(-1)),ib('right','다음 해',()=>go(1))),g);
+  return el('div','card cal',el('div','head',el('b','',`${year} awards ♡`),el('span','gap'),any?ib('share','이미지로 저장',()=>share(`${year} 어워드`,()=>awardShots(year,{lit:book(A.lit),non:book(A.non),quote:qq&&{text:qq.text,from:source(qq),color:colorOf(book(qq.book)||{title:qq.text})},author:who&&{name:who,books:his}},colorOf))):null,ib('left','이전 해',()=>go(-1)),ib('right','다음 해',()=>go(1))),g);
 },
 favs(){
   const top=done().filter(b=>b.fav).reverse(),five=done().filter(b=>b.rating===5&&!b.fav).reverse(),qs=quotes().sort((a,b)=>(b.added||0)-(a.added||0)),grid=a=>el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title));return c}));
-  const l=el('div','scroll',lab('인생책'),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
+  const l=el('div','scroll',lab('인생책 ♥'),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
   const r=el('div','scroll');r.style.flex='1';for(const x of qs)r.append(btn('ql',()=>x.book&&book(x.book)?openBook(x.book):null,x.text,el('small','',source(x))));if(!qs.length)r.append(el('div','empty','책 안에서 문장을 적으면 모여요'));
-  return el('div','card cal',el('div','head',el('b','','favorites & quotes')),el('div','two',el('section','',l),el('section','',lab('마음에 남은 문장',el('span','dim',qs.length+'개')),r)));
+  return el('div','card cal',el('div','head',el('b','','favorites & quotes ♡')),el('div','two',el('section','',l),el('section','',lab('마음에 남은 문장',el('span','dim',qs.length+'개')),r)));
 },
 quote(){
   const x=dayPick(quotes(),shift),memo=set().quote==='memo',b=x&&book(x.book),flip=ib('note','디자인 바꾸기',e=>{e.stopPropagation();patch('set','main',{quote:memo?null:'memo'})});
@@ -271,7 +271,7 @@ library(){
   const fill=()=>{const w=word.trim().toLowerCase(),a=books().filter(b=>(tab==='all'||b.status===tab)&&(!w||(b.title+' '+(b.author||'')).toLowerCase().includes(w))).sort((a,b)=>(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.added||0)-(a.added||0));
     g.replaceChildren(a.length?el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title),el('div','hearts',b.status==='done'?hearts(b.rating):''));return c})):el('div','empty','책이 없어요'))};
   fill();
-  return el('div','card cal',el('div','head',el('b','','my library'),el('small','',books().length+'권'),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
+  return el('div','card cal',el('div','head',el('b','','my library ♡'),el('small','',books().length+'권'),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
 }};
 const canon=o=>o&&typeof o==='object'?Object.keys(o).sort().map(k=>[k,canon(o[k])]):o;
 const sig=()=>JSON.stringify(canon([D.books?.[q.get('id')],quotes().filter(x=>x.book===q.get('id')),set().theme]));
