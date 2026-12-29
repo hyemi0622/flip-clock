@@ -283,7 +283,7 @@ library(){
   const f=el('input','find');f.type='search';f.placeholder='제목이나 작가 찾기';f.value=word;f.id='find';f.oninput=()=>{word=f.value;fill()};
   const g=el('div','pile scroll');
   const fill=()=>{const w=word.trim().toLowerCase(),a=books().filter(b=>(tab==='all'||b.status===tab)&&(!w||(b.title+' '+(b.author||'')).toLowerCase().includes(w))).sort((a,b)=>(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.added||0)-(a.added||0));
-    g.classList.toggle('hit',!!w);g.replaceChildren(a.length?heap(a,innerWidth-32):el('div','empty','책이 없어요'))};
+    g.replaceChildren(a.length?heap(a,innerWidth-32):el('div','empty','책이 없어요'))};
   fill();
   return el('div','card cal',el('div','head',el('small','',`모두 ${books().length}권`),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
 }};
