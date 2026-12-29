@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--card:#fbfbfc;--title:#323336;--fill:#6e7074;--ink:#48494d;--sub:#747679;--line:#eaebee;--band:#f0f1f4;--raise:#fff;--on:#fff;--edge:#c5c8cd;--hint:#7a7e85;--heart:#e0302d;--tape:#efdcd6cc;--plank:#cdd0d4;--shade:#00000024;--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root{--card:#252525;--title:#eeeff1;--fill:#b4b6b9;--ink:#d7d8db;--sub:#9ea1a6;--line:#3b3c3f;--band:#343639;--raise:#2c2d2f;--on:#232323;--edge:#686b70;--hint:#8e9196;--heart:#f0544f;--tape:#8a7470b8;--plank:#595b60;--shade:#00000070}}
+:root{color-scheme:light dark;--card:#fbfbfc;--title:#323336;--fill:#6e7074;--ink:#48494d;--sub:#747679;--line:#eaebee;--band:#f5f6f7;--raise:#fff;--on:#fff;--edge:#c5c8cd;--hint:#7a7e85;--heart:#e0302d;--tape:#efdcd6cc;--plank:#cdd0d4;--shade:#00000024;--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root{--card:#252525;--title:#eeeff1;--fill:#b4b6b9;--ink:#d7d8db;--sub:#9ea1a6;--line:#3b3c3f;--band:#303133;--raise:#28292a;--on:#232323;--edge:#686b70;--hint:#8e9196;--heart:#f0544f;--tape:#8a7470b8;--plank:#595b60;--shade:#00000070}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{overflow:hidden;color:var(--ink);font:13px/1.5 var(--font);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
