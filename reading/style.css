@@ -195,3 +195,5 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.wi:focus-visibl
 .aw .q{background:none;padding:0 6px;font-weight:500;color:var(--title)}
 .aw .q i{display:block;height:21px;margin:4px 0 5px;font:700 36px/1 var(--font);color:var(--edge);overflow:hidden}
 .aw .from{margin-top:4px}
+/* 책 기록 저장 */
+.foot-save{flex:none;display:flex;justify-content:flex-end;margin:0 -20px 0 -22px;padding:11px 20px 13px;border-top:1px solid var(--line)}.foot-save .pill{padding:6px 20px}
