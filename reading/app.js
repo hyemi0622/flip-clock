@@ -394,6 +394,10 @@ const TPL={lit:[['one','한 문장으로 말하면'],['plot','줄거리'],['who'
 function detail(i){
   if(!book(i))return;unpop();const m=modal('책 기록',null,'wide');
   bookForm(i,m,()=>{const y=m.scrollTop;detail(i);const n=document.querySelector('.modal .in');if(n)n.scrollTop=y});
+  const done=btn('pill go',()=>{ // 입력하던 칸과 적어둔 구절까지 저장하고 닫는다. 잘못 적은 칸이 있으면 알려주고 그대로 둔다
+    document.querySelector('.toast')?.remove();const q=m.draft?.();document.activeElement?.blur();if(q)q();flush();
+    const told=document.querySelector('.toast');if(told&&live)return;closeModal();if(!told)toast('저장했어요')},'저장');
+  done.onmousedown=e=>e.preventDefault();m.after(el('div','foot-save',done));
 }
 function bookForm(i,box,again){
   const b=book(i),save=v=>patch('books',i,v);
@@ -413,9 +417,9 @@ function bookForm(i,box,again){
   const kind=b.kind||(b.genre&&!LIT.includes(b.genre)?'non':'lit'),write=k=>v=>{const n={...book(i)?.n,[k]:v};if(!v)delete n[k];save({n:Object.keys(n).length?n:null})};
   const main=el('div','main',title,author,memo,el('div','lab',el('span','','독서 노트'),seg([['lit','문학'],['non','비문학']],kind,k=>{save({kind:k});again()})),el('div','fs when',field('시작한 날',input('date',b.start,dates('start'))),field('다 읽은 날',input('date',b.end,dates('end')))),
     ...TPL[kind].map(([k,t])=>field(t,area(b.n?.[k],write(k)))),b.note?field('감상',area(b.note,v=>save({note:v}))):null);
-  const qs=quotes().filter(x=>x.book===i).sort((a,b)=>(a.page||0)-(b.page||0)||(a.added||0)-(b.added||0)),nq=input('area','',null,{placeholder:'마음에 남은 구절',maxLength:600,rows:2}),np=input('number','',null,{placeholder:'쪽',min:0}),addq=()=>{const t=nq.value.trim();if(!t)return nq.focus();const v={text:t,book:i,added:Date.now()};if(num(np.value))v.page=num(np.value);nq.value=np.value='';{const {ex,id:_,...mine}=book(i);put({['quotes/'+id()]:v,...(ex?{['books/'+i]:mine}:{})})}again()};
+  const qs=quotes().filter(x=>x.book===i).sort((a,b)=>(a.page||0)-(b.page||0)||(a.added||0)-(b.added||0)),nq=input('area','',null,{placeholder:'마음에 남은 구절',maxLength:600,rows:2}),np=input('number','',null,{placeholder:'쪽',min:0}),draft=()=>{const t=nq.value.trim();if(!t)return null;const v={text:t,book:i,added:Date.now()};if(num(np.value))v.page=num(np.value);return ()=>{const {ex,id:_,...mine}=book(i);put({['quotes/'+id()]:v,...(ex?{['books/'+i]:mine}:{})})}},addq=()=>{const q=draft();if(!q)return nq.focus();nq.value=np.value='';q();again()};box.draft=draft;
   nq.oninput=()=>grow(nq);np.className=nq.className='line';np.style.width='70px';np.setAttribute('aria-label','쪽');nq.setAttribute('aria-label','마음에 남은 구절');
-  const form=el('div','write',nq,el('div','row end',np,btn('pill go',addq,'저장')));form.hidden=true;
+  const form=el('div','write',nq,el('div','row end',np,btn('pill go',addq,'추가')));form.hidden=true;
   main.append(lab('이 책의 구절',el('span','dim',qs.length?qs.length+'개':''),el('span','gap'),btn('pill',()=>{form.hidden=!form.hidden;if(!form.hidden){nq.focus();form.scrollIntoView({block:'nearest'})}},'구절 추가')),form,...qs.map(x=>el('div','said',x.text,el('small','',x.page?`${x.page}p · `:'',btn('',()=>{const {id:k,...v}=x;put({['quotes/'+k]:null});again();toast('지웠어요',()=>{put({['quotes/'+k]:v});again()})},'지우기')))));
   const link=input('url',b.link,v=>{if(v&&!/^https:\/\//.test(v))return toast('https로 시작하는 주소를 넣어주세요');save({link:v});again()},{placeholder:'노션에 따로 쓴 글이 있으면 주소를 붙여주세요'});
   const lk=field('노션 링크',link);lk.classList.add('last');main.append(lk,el('div','row end last',/^https:\/\//.test(b.link||'')?btn('pill',()=>window.open(b.link,'_blank','noopener'),'노션에서 열기'):null,el('span','gap'),btn('dim',()=>{const mine=quotes().filter(x=>x.book===i),del={['books/'+i]:null},back={['books/'+i]:D.books[i]};for(const x of mine){del['quotes/'+x.id]=null;back['quotes/'+x.id]=D.quotes[x.id]}flushers.clear();closeModal();put(del);if(VIEW==='book')render(true);toast('책을 지웠어요',()=>{put(back);if(VIEW==='book')render(true)})},'이 책 지우기')));
