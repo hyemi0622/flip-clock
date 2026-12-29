@@ -1,6 +1,6 @@
 // 독서 일지 위젯. ?v= 로 화면을 고르고 ?room=비밀값 으로 기록에 연결한다(비밀값은 노션 링크에만 있다)
 import {EXAMPLES} from './examples.js';
-import {shelfShots,awardShots,coverUrl} from './share.js?2';
+import {shelfShots,awardShots,coverUrl,spineUrl} from './share.js?3';
 const q=new URLSearchParams(location.search),VIEW=q.get('v')||'panel';
 const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com';
 const ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
@@ -82,9 +82,17 @@ function hover(node,b){
 }
 const open=(node,b)=>{node.onclick=e=>{e.stopPropagation();openBook(b.id)};node.setAttribute('aria-label',b.title);return hover(node,b)};
 const cbtn=b=>open(btn('',null,cover(b)),b);
-function spine(b,up){
-  const s=btn('sp'+(b.fav?' fav':''),null),p=num(b.pages)||220,w=Math.max(13,Math.min(30,Math.round(9+p/32)));
-  s.style.cssText=`--w:${w}px;--h:${84+hash(b.title+b.id)%28}px;--c:${colorOf(b)}`;s.append(el('span','',b.title));return s;
+/* 책등: 예스24 책등 사진이 있으면 그걸로, 없으면 표지를 잘라서 채운다. 비율은 한 번 알아내면 기억해둔다 */
+let ratio={};try{ratio=JSON.parse(localStorage['reading-spine']||'{}')}catch{}
+const tall=b=>94+hash(b.title+b.id)%20,thick=b=>{const r=ratio[b.yid];return r>0?Math.max(9,Math.min(38,Math.round(tall(b)*r*1.3))):Math.max(15,Math.min(28,Math.round(9+(num(b.pages)||220)/32)))};
+let again;
+const learn=(b,r)=>{if(ratio[b.yid]===r)return;ratio[b.yid]=r;try{localStorage['reading-spine']=JSON.stringify(ratio)}catch{}clearTimeout(again);again=setTimeout(()=>{if(VIEW==='shelf'||VIEW==='all')render()},250)};
+function spine(b){
+  const s=btn('sp'+(b.fav?' fav':''),null),side=spineUrl(b),face=coverUrl(b),show=(u,c,fn)=>{const m=new Image();m.alt='';m.draggable=false;m.onload=()=>{if(fn?.(m)===false)return m.remove();s.classList.add(c)};m.onerror=()=>m.remove();m.src=u;s.prepend(m)};
+  s.style.cssText=`--w:${thick(b)}px;--h:${tall(b)}px;--c:${colorOf(b)}`;s.append(el('span','',b.title));
+  const crop=()=>{if(okUrl(face))show(face,'crop')};
+  if(side&&ratio[b.yid]!==0)show(side,'real',m=>{const r=m.naturalWidth/m.naturalHeight,ok=r<.5;learn(b,ok?+r.toFixed(3):0);if(!ok)crop();return ok});else crop();
+  return s;
 }
 const byEnd=(a,b)=>(a.end||'').localeCompare(b.end||'')||(a.added||0)-(b.added||0);
 const done=()=>books().filter(b=>b.status==='done').sort(byEnd);
@@ -217,7 +225,7 @@ shelf(){
   return el('div','card cal',el('div','head',el('b','','shelf of years ♡')),wrap);
 },
 all(){
-  const bs=done(),W=Math.max(200,innerWidth-44),wide=b=>Math.max(13,Math.min(30,Math.round(9+(num(b.pages)||220)/32)))+1;
+  const bs=done(),W=Math.max(200,innerWidth-44),wide=b=>thick(b)+1;
   const rows=[[]];let x=0;const push=(n,w)=>{if(x+w>W){rows.push([]);x=0}rows.at(-1).push(n);x+=w};
   for(const Y of years().reverse()){
     const ys=bs.filter(b=>yearOf(b)===Y);if(!ys.length)continue;
@@ -227,6 +235,7 @@ all(){
       if(choosing)n.onclick=()=>{const next=f?face.filter(i=>i!==b.id):[...face,b.id].slice(-2);patch('years',Y,{face:next})};
       push(n,f?77:wide(b));
     }
+    if(x+22>W&&rows.at(-1).length>1){const n=rows.at(-1).pop();rows.push([]);x=0;push(n,n.classList.contains('sp')?wide(ys.at(-1)):77)}
     push(el('span','ytag',Y),22);
   }
   const per=Math.max(1,Math.min(4,Math.floor((innerHeight-66)/140))),pages=Math.max(1,Math.ceil(rows.length/per));page=Math.max(0,Math.min(page,pages-1));
@@ -249,7 +258,7 @@ awards(){
 },
 favs(){
   const top=done().filter(b=>b.fav).reverse(),five=done().filter(b=>b.rating===5&&!b.fav).reverse(),qs=quotes().sort((a,b)=>(b.added||0)-(a.added||0)),grid=a=>el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title));return c}));
-  const l=el('div','scroll',lab('인생책 ♥'),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
+  const l=el('div','scroll',lab(el('span','','인생책 ',el('span','hearts','♥'))),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
   const r=el('div','scroll');r.style.flex='1';for(const x of qs)r.append(btn('ql',()=>x.book&&book(x.book)?openBook(x.book):null,x.text,el('small','',source(x))));if(!qs.length)r.append(el('div','empty','책 안에서 문장을 적으면 모여요'));
   return el('div','card cal',el('div','head',el('b','','favorites & quotes ♡')),el('div','two',el('section','',l),el('section','',lab('마음에 남은 문장',el('span','dim',qs.length+'개')),r)));
 },
