@@ -1,4 +1,5 @@
 // SNS용 그림(4:5). 표지를 못 불러오면 제목이 적힌 표지로 그린다
+export const coverUrl=b=>b.cover||(/^\d{3,12}$/.test(b.yid||'')?`https://image.yes24.com/goods/${b.yid}/L`:'');
 const INK='#44464b',SUB='#7d7b77',W=1080,H=1350,F='"Gowun Batang",AppleMyungjo,serif';
 const sheet=(w,h,bg)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);return [c,x]};
 const pale=(hex,k=.6)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-k)+252*k).toString(16).padStart(2,'0')).join('');
@@ -7,7 +8,7 @@ function lines(x,text,w,max=99){const out=[];for(const para of String(text).spli
 const text=(x,ls,px,py,lh)=>ls.forEach((l,i)=>x.fillText(l,px,py+i*lh));
 function shadow(x,on){x.shadowColor=on?'#00000030':'transparent';x.shadowBlur=on?34:0;x.shadowOffsetY=on?14:0}
 async function drawCover(x,b,l,t,w,color){
-  const h=w*1.5,m=await photo(b.cover);shadow(x,true);x.fillStyle=color;x.fillRect(l,t,w,h);shadow(x,false);
+  const h=w*1.5,m=await photo(coverUrl(b));shadow(x,true);x.fillStyle=color;x.fillRect(l,t,w,h);shadow(x,false);
   if(m){const k=Math.max(w/m.width,h/m.height),sw=w/k,sh=h/k;x.drawImage(m,(m.width-sw)/2,(m.height-sh)/2,sw,sh,l,t,w,h)}
   else{x.strokeStyle='#3f3c3a55';x.lineWidth=2;x.strokeRect(l+w*.07,t+w*.07,w*.86,h-w*.14);x.fillStyle='#3f3c3a';x.textAlign='center';x.font=`700 ${w*.12}px ${F}`;text(x,lines(x,b.title,w*.7,4),l+w/2,t+w*.32,w*.16);x.font=`${w*.07}px ${F}`;x.fillText(b.author||'',l+w/2,t+h-w*.17,w*.75);x.textAlign='left'}
   x.fillStyle='#ffffff40';x.fillRect(l+w*.025,t,w*.02,h);
