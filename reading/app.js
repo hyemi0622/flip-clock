@@ -426,9 +426,14 @@ function bookForm(i,box,again){
   box.append(el('div','bk',side,main));
 }
 function settings(){
-  const Y=String(new Date().getFullYear()),s=set(),m=modal('설정'),goal=input('number',D.years?.[Y]?.goal,v=>patch('years',Y,{goal:num(v)||null}),{min:0,inputMode:'numeric'}),key=input('url',s.y24,v=>{if(v&&!GAS.test(v))return toast('script.google.com으로 시작해서 /exec로 끝나는 주소예요');patch('set','main',{y24:v});toast(v?'이제 예스24에서 책을 찾아요':'연결을 지웠어요');settings()},{autocomplete:'off',placeholder:'https://script.google.com/macros/s/.../exec'});
+  const Y=String(new Date().getFullYear()),s=set(),m=modal('설정'),goal=input('number',D.years?.[Y]?.goal,null,{min:0,inputMode:'numeric'}),key=input('url',s.y24,null,{autocomplete:'off',placeholder:'https://script.google.com/macros/s/.../exec'});
+  const save=()=>{const g=num(goal.value)||null,k=key.value.trim(),old=s.y24||'';
+    if(k&&!GAS.test(k))return key.focus(),toast('script.google.com으로 시작해서 /exec로 끝나는 주소예요');
+    closeModal();if(g!==(D.years?.[Y]?.goal||null))patch('years',Y,{goal:g});if(k!==old)patch('set','main',{y24:k});
+    if(live)toast(k===old?'저장했어요':k?'저장했어요. 이제 예스24에서 책을 찾아요':'저장했어요. 예스24 연결을 지웠어요')};
   m.append(el('div','fs',field(`${Y}년 목표 (권)`,goal)),
     el('div','fs',field('예스24 연결 주소',key)),s.y24?el('div','row',btn('pill',()=>{closeModal();fillCovers()},'표지 없는 책 한번에 채우기')):el('p','dim','연결하면 책을 찾을 때 표지, 작가, 출판사, 쪽수가 자동으로 들어와요.'));
+  enter(goal,save);enter(key,save);m.after(el('div','foot-save',btn('pill go',save,'저장')));
 }
 function fillEx(){const c={};for(const k of ['books','quotes'])for(const [i,v] of Object.entries(EXAMPLES[k]))c[`${k}/${i}`]={...v,ex:true};for(const k of ['awards','years'])for(const [i,v] of Object.entries(EXAMPLES[k]))if(!D[k]?.[i])c[`${k}/${i}`]={...v,ex:true};put(c)}
 function clearEx(){
