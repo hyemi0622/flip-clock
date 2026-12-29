@@ -221,7 +221,7 @@ shelf(){
   }
   const wrap=el('div','scroll',box);wrap.style.cssText='flex:1;min-height:0;padding-top:4px';
   const card=el('div','card cal',wrap);if(innerHeight<380)return card;
-  return el('div','stack',card,views.all(innerHeight-(innerWidth<900?innerHeight*.6:222)));
+  return el('div','stack',card,views.all(innerHeight-(innerWidth<750?innerHeight*.6:222)));
 },
 all(room=innerHeight){
   const bs=done(),W=Math.max(200,innerWidth-44),wide=b=>thick(b)+1;
