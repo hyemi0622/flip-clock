@@ -330,17 +330,25 @@ async function search(w){
   const u=set().y24;
   if(GAS.test(u||'')){
     const r=await (await fetch(u+'?q='+encodeURIComponent(w))).json();if(r.error)throw Error(r.error);
-    return r.items.map(d=>({title:d.title,author:(d.author||'').split('/')[0].replace(/\s*(저자|저|글|지음)$/,'').trim(),yid:String(d.id),pub:d.publisher,pages:d.pages,genre:genreOf(d.genre),sub:[d.publisher,(d.date||'').slice(0,4)].filter(Boolean).join(' · ')}));
+    return r.items.map(d=>({title:d.title,author:(d.author||'').split('/')[0].replace(/\s*(저자|저|글|지음)$/,'').trim(),yid:String(d.id),pub:d.publisher,pages:d.pages,genre:genreOf(d.genre),sort:d.genre,sub:[d.publisher,(d.date||'').slice(0,4)].filter(Boolean).join(' · ')}));
   }
   const r=await fetch('https://openlibrary.org/search.json?limit=12&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year&q='+encodeURIComponent(w));if(!r.ok)throw 0;
   return (await r.json()).docs.map(d=>({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',pages:d.number_of_pages_median,sub:String(d.first_publish_year||'')}));
 }
 /* 표지 없는 책을 한 권씩 찾아서 채운다 */
+const flat=t=>(t||'').replace(/[^\p{L}\p{N}]/gu,'');
+async function match(b){
+  const t=flat(b.title),who=flat((b.author||'').trim().split(' ').at(-1)),kid=r=>/어린이|유아|청소년/.test(r.sort||'');
+  for(const q of [b.title,`${b.title} ${b.author||''}`.trim()]){
+    const a=(await search(q)).filter(r=>flat(r.author).includes(who)),same=a.filter(r=>flat(r.title)===t),near=a.filter(r=>flat(r.title).startsWith(t)||flat(r.title).includes('판'+t));
+    const r=same.find(r=>!kid(r))||near.find(r=>!kid(r))||same[0]||near[0];if(r)return r;
+  }
+}
 async function fillCovers(){
-  const flat=t=>(t||'').replace(/[^\p{L}\p{N}]/gu,''),todo=books().filter(b=>!coverUrl(b));let n=0,k=0;
+  const todo=books().filter(b=>!coverUrl(b));let n=0,k=0;
   for(const b of todo){
     toast(`표지 찾는 중 ${++k}/${todo.length}`);
-    try{const a=await search(b.title),who=flat((b.author||'').split(' ').at(-1)),t=flat(b.title),r=a.find(r=>flat(r.title).startsWith(t)&&flat(r.author).includes(who))||a.find(r=>flat(r.author).includes(who)&&flat(r.title).includes(t));
+    try{const r=await match(b);
       if(r?.yid&&book(b.id)){const c=await mainColor(coverUrl(r));patch('books',b.id,{yid:r.yid,pub:r.pub,...(c?{color:c}:{})});n++}}catch{}
     await new Promise(r=>setTimeout(r,350));
   }
