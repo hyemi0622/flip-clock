@@ -1,6 +1,6 @@
 // 독서 일지 위젯. ?v= 로 화면을 고르고 ?room=비밀값 으로 기록에 연결한다(비밀값은 노션 링크에만 있다)
 import {EXAMPLES} from './examples.js';
-import {shelfShots,coverUrl,spineUrl} from './share.js?7';
+import {shelfShots,coverUrl,spineUrl} from './share.js?8';
 const q=new URLSearchParams(location.search),VIEW=q.get('v')||'panel';
 const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com';
 const ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
