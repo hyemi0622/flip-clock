@@ -191,8 +191,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.wi:focus-visibl
 .lab{font-size:13.5px;font-weight:700;color:var(--title);height:32px}.lab .dim,.lab .pill{font-weight:400;color:var(--sub)}.lab .pill{color:var(--ink)}.lab .pill.on{color:var(--on)}
 .lab>span:first-child{white-space:nowrap}.head b{font-size:15px;color:var(--title)}.main .lab{height:40px}
 /* 문장 강조 */
-.card.solo .scroll{color:var(--title);font-weight:600}
-.aw .q{background:none;padding:0 6px;font-size:13.5px;font-weight:700;line-height:1.75;color:var(--title)}
-.aw .q i{display:block;height:27px;margin:4px 0 5px;font:800 46px/1 var(--font);color:var(--edge);overflow:hidden}.aw .q span{-webkit-line-clamp:6}
-.aw .from{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;text-align:left}.aw .from .cv{width:28px;margin:0;border-radius:2px;flex:none}
-.aw .from span{min-width:0;display:grid;line-height:1.5}.aw .from b,.aw .from small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aw .from b{font-size:12px}.aw .from small{font-size:11px}
+.card.solo .scroll{color:var(--title);font-weight:500}
+.aw .q{background:none;padding:0 6px;font-weight:500;color:var(--title)}
+.aw .q i{display:block;height:21px;margin:4px 0 5px;font:700 36px/1 var(--font);color:var(--edge);overflow:hidden}
+.aw .from{margin-top:4px}
