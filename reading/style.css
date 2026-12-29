@@ -1,11 +1,11 @@
-:root{color-scheme:light dark;--card:#fcfbfb;--ink:#44464b;--sub:#7d7b77;--line:#eceae7;--band:#f2f0ee;--raise:#fff;--on:#fff;--edge:#cbc8c3;--hint:#85827e;--heart:#e0302d;--tape:#efdcd6cc;--plank:#cfccc7;--shade:#00000024;--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root{--card:#252525;--ink:#d9d7d3;--sub:#a19e99;--line:#3d3c3b;--band:#363534;--raise:#2e2d2d;--on:#232323;--edge:#6b6966;--hint:#918e89;--heart:#f0544f;--tape:#8a7470b8;--plank:#5d5b58;--shade:#00000070}}
+:root{color-scheme:light dark;--card:#fbfcfd;--ink:#3f444d;--sub:#6f747e;--line:#e6e9ee;--band:#eaeef3;--raise:#fff;--on:#fff;--edge:#c0c6cf;--hint:#757a84;--heart:#e0302d;--tape:#efdcd6cc;--plank:#c8cdd6;--shade:#00000024;--font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root{--card:#252525;--ink:#d5d8dd;--sub:#9ca1aa;--line:#3a3d43;--band:#33373d;--raise:#2b2d31;--on:#232323;--edge:#666b75;--hint:#8d929b;--heart:#f0544f;--tape:#8a7470b8;--plank:#575c66;--shade:#00000070}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:transparent}
 body{overflow:hidden;color:var(--ink);font:13px/1.5 var(--font);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit;background:none;border:0;padding:0}
 button{cursor:pointer;text-align:inherit}
-:focus-visible{outline:2px solid #a9a6a1;outline-offset:1px;border-radius:4px}
+:focus-visible{outline:2px solid #a0a7b2;outline-offset:1px;border-radius:4px}
 [hidden]{display:none!important}
 #app{height:100%;display:flex;flex-direction:column}
 .card{background:var(--card);border-radius:20px;padding:14px 16px;min-height:0}
