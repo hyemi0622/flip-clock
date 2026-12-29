@@ -2,7 +2,7 @@
 export const coverUrl=b=>b.cover||(/^\d{3,12}$/.test(b.yid||'')?`https://image.yes24.com/goods/${b.yid}/L`:'');
 // 책등 사진(없는 책은 가로가 넓은 '사진 없음' 그림이 온다)
 export const spineUrl=b=>/^\d{3,12}$/.test(b.yid||'')?`https://image.yes24.com/goods/${b.yid}/SIDE/L`:'';
-const INK='#42464d',SUB='#72767d',W=1080,H=1350,F='"Gowun Batang",AppleMyungjo,serif';
+const INK='#48494d',SUB='#747679',W=1080,H=1350,F='"Gowun Batang",AppleMyungjo,serif';
 const sheet=(w,h,bg)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);return [c,x]};
 async function photo(src){if(!src)return null;try{const m=new Image();m.crossOrigin='anonymous';m.src=src;await Promise.race([m.decode(),new Promise((_,n)=>setTimeout(n,6000))]);return m}catch{return null}}
 function lines(x,text,w,max=99){const out=[];for(const para of String(text).split('\n')){let l='';for(const ch of para){if(x.measureText(l+ch).width>w&&l){const s=l.lastIndexOf(' ');if(s>l.length*.6&&ch!==' '){out.push(l.slice(0,s));l=l.slice(s+1)+ch}else{out.push(l);l=ch.trim()}}else l+=ch}out.push(l)}if(out.length>max){out.length=max;out[max-1]=out[max-1].slice(0,-1)+'…'}return out}
