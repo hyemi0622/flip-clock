@@ -6,10 +6,17 @@
 <meta name="referrer" content="no-referrer">
 <title>독서 일지</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?10">
 </head>
 <body>
 <main id="app"></main>
-<script type="module" src="app.js?11"></script>
+<script type="module">
+/* 브라우저가 예전 화면을 저장해둬도 늘 최신 버전으로 연다. 고칠 때마다 version.txt 숫자를 올린다 */
+const latest=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(3000)}),t=(await r.text()).trim();return r.ok&&/^\d+$/.test(t)?t:''}catch{return ''}};
+const v=await latest()||'12',css=document.createElement('link');css.rel='stylesheet';css.href='style.css?'+v;
+await new Promise(ok=>{css.onload=css.onerror=ok;document.head.append(css)});
+await import('./app.js?'+v);
+let last=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();const n=await latest();if(n&&n!==v&&!document.querySelector('.veil')&&!document.activeElement?.matches('input,textarea,select'))location.reload()});
+</script>
 </body>
 </html>
