@@ -1,6 +1,6 @@
 // 독서 일지 위젯. ?v= 로 화면을 고르고 ?room=비밀값 으로 기록에 연결한다(비밀값은 노션 링크에만 있다)
 import {EXAMPLES} from './examples.js';
-import {shelfShots,awardShots} from './share.js';
+import {shelfShots,awardShots,coverUrl} from './share.js?2';
 const q=new URLSearchParams(location.search),VIEW=q.get('v')||'panel';
 const DB='https://cs-study-c3e90-default-rtdb.firebaseio.com';
 const ROOM=/^\w{20,64}$/.test(q.get('room')||'')?q.get('room'):'';
@@ -31,15 +31,16 @@ const book=i=>D.books?.[i]?{id:i,...D.books[i]}:null;
 const set=()=>D.set?.main||{};
 function put(changes){ // {'books/abc':{...}|null}
   for(const [p,v] of Object.entries(changes)){const [k,i]=p.split('/');D[k]={...D[k]};if(v==null)delete D[k][i];else D[k][i]=v}
+  if(VIEW==='book')seen=sig();
   render();
   if(!ROOM){try{localStorage.setItem('reading-v1',JSON.stringify(D))}catch{}return}
   if(!live)return toast('인터넷에 연결되면 저장돼요'),void api?.update(changes);
   api.update(changes).catch(()=>toast('저장하지 못했어요. 새로고침하고 다시 해주세요'));
 }
-const patch=(k,i,v)=>{const old=D[k]?.[i]||{},n={...old,...v};if(k==='books'&&(v.memo||v.note||v.title))delete n.ex; // 직접 글을 적은 예시 책은 내 책이 된다
+const patch=(k,i,v)=>{const old=D[k]?.[i]||{},n={...old,...v};if(k==='books'&&(v.memo||v.note||v.title||v.n))delete n.ex; // 직접 글을 적은 예시 책은 내 책이 된다
   for(const x in n)if(n[x]===undefined||n[x]===null||n[x]==='')delete n[x];put({[`${k}/${i}`]:n})};
 async function connect(){
-  if(!ROOM){try{D=JSON.parse(localStorage.getItem('reading-v1')||'{}')}catch{}live=true;return render()}
+  if(!ROOM){try{D=JSON.parse(localStorage.getItem('reading-v1')||'{}')}catch{}live=true;addEventListener('storage',e=>{if(e.key==='reading-v1'){D=JSON.parse(e.newValue||'{}');render()}});return render()}
   try{
     const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-',[a,d]=await Promise.all([import(V+'app.js'),import(V+'database.js')]);
     const db=d.getDatabase(a.initializeApp({databaseURL:DB})),root=d.ref(db,`reading/${ROOM}`);
@@ -60,7 +61,7 @@ const colorOf=b=>/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:PASTEL[hash(b.title
 function cover(b){
   const c=el('span','cv');c.style.setProperty('--c',colorOf(b));
   c.append(el('i','',el('b','',b.title||'제목'),el('span','one',b.author||'')));
-  if(okUrl(b.cover)){const m=new Image();m.alt='';m.draggable=false;m.onerror=()=>m.remove();m.src=b.cover;c.append(m)}
+  const u=coverUrl(b);if(okUrl(u)){const m=new Image();m.alt='';m.draggable=false;m.onerror=()=>m.remove();m.src=u;c.append(m)}
   return c;
 }
 const hearts=n=>n?'♥'.repeat(n)+'♡'.repeat(5-n):'';
@@ -69,6 +70,7 @@ const unpop=()=>{pop?.remove();pop=null};
 function hover(node,b){
   if(!matchMedia('(hover:hover)').matches)return node;
   node.addEventListener('mouseenter',()=>{
+    if(held)return;
     unpop();const r=node.getBoundingClientRect();
     pop=el('div','pop',cover(b),el('div','slip',b.memo?el('div','',b.memo):null,el('b','',b.title),el('div','',b.author||''),b.end||b.start?el('div','dim',nice(b.end||b.start)):null,b.rating?el('div','hearts',hearts(b.rating)):null));
     document.body.append(pop);
@@ -78,7 +80,7 @@ function hover(node,b){
   });
   node.addEventListener('mouseleave',unpop);return node;
 }
-const open=(node,b)=>{node.onclick=e=>{e.stopPropagation();detail(b.id)};node.setAttribute('aria-label',b.title);return hover(node,b)};
+const open=(node,b)=>{node.onclick=e=>{e.stopPropagation();openBook(b.id)};node.setAttribute('aria-label',b.title);return hover(node,b)};
 const cbtn=b=>open(btn('',null,cover(b)),b);
 function spine(b,up){
   const s=btn('sp'+(b.fav?' fav':''),null),p=num(b.pages)||220,w=Math.max(13,Math.min(30,Math.round(9+p/32)));
@@ -92,42 +94,90 @@ const lab=(t,...x)=>el('div','lab',el('span','',t),...x);
 const dayPick=(arr,shift=0)=>arr.length?arr[(hash(iso())+shift)%arr.length]:null;
 const source=x=>{const b=book(x.book);return [b?.title,b?.author,x.page?`${x.page}쪽`:''].filter(Boolean).join(' · ')};
 
+/* ---- 끌어서 옮기기: 마우스는 바로, 손가락은 꾹 눌러서 ---- */
+let held=null,late=false,dropped=0,front=null;
+addEventListener('click',e=>{if(performance.now()-dropped<350){e.stopPropagation();e.preventDefault()}},true);
+function drag(n,b){
+  n.classList.add('grab');
+  n.addEventListener('pointerdown',e=>{
+    if(e.button||held)return;
+    const x0=e.clientX,y0=e.clientY,touch=e.pointerType!=='mouse';let g=null,to=null,before=null,timer,x=x0,y=y0;
+    const line=el('div','insert');
+    const lift=()=>{
+      held=b.id;unpop();const r=n.getBoundingClientRect(),w=n.querySelector('.cv')?Math.min(96,n.querySelector('.cv').offsetWidth):64;
+      g=el('div','ghost',cover(b));g.style.width=w+'px';document.body.append(g);document.body.classList.add('dragging');n.classList.add('lift');
+      try{n.setPointerCapture(e.pointerId)}catch{}
+      if(touch)navigator.vibrate?.(12);follow();
+    };
+    const follow=()=>{
+      g.style.transform=`translate(${x-g.offsetWidth/2}px,${y-g.offsetHeight/2}px) rotate(2deg)`;
+      const z=document.elementFromPoint(x,y)?.closest('[data-zone]')||null;
+      if(z!==to){to?.classList.remove('drop');z?.classList.add('drop');to=z}
+      before=null;line.remove();
+      if(z?.dataset.zone==='wish'){
+        const items=[...z.querySelectorAll('.wi')].filter(i=>i.dataset.id!==b.id),next=items.find(i=>{const r=i.getBoundingClientRect();return y<r.top+r.height/2});
+        before=next?.dataset.id||null;const box=z.querySelector('.wish');next?next.before(line):box.append(line);
+        const r=box.getBoundingClientRect();if(y<r.top+24)box.scrollTop-=6;else if(y>r.bottom-24)box.scrollTop+=6;
+      }
+    };
+    const move=v=>{if(v.pointerId!==e.pointerId)return;x=v.clientX;y=v.clientY;if(g)return follow();if(Math.hypot(x-x0,y-y0)>(touch?9:5))touch?end():lift()};
+    const still=v=>{if(g&&v.cancelable)v.preventDefault()};
+    const end=ok=>{
+      clearTimeout(timer);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',off);removeEventListener('keydown',esc);removeEventListener('blur',off);document.removeEventListener('touchmove',still);document.removeEventListener('contextmenu',menu);
+      if(!g)return;
+      const z=to?.dataset.zone;g.remove();line.remove();to?.classList.remove('drop');n.classList.remove('lift');document.body.classList.remove('dragging');held=null;dropped=performance.now();
+      if(ok===true&&z)drop(b.id,z,before);else if(late)render();late=false;
+    };
+    const up=v=>{if(v.pointerId===e.pointerId)end(true)},off=()=>end(),esc=v=>{if(v.key==='Escape')end()},menu=v=>v.preventDefault();
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',off);addEventListener('keydown',esc);addEventListener('blur',off);
+    if(touch){timer=setTimeout(lift,260);document.addEventListener('touchmove',still,{passive:false});document.addEventListener('contextmenu',menu)}
+  });
+  return n;
+}
+const wishes=()=>books().filter(b=>b.status==='wish').sort((a,b)=>(a.ord??-(a.added||0))-(b.ord??-(b.added||0)));
+function drop(i,zone,before){
+  const b=D.books?.[i];if(!b)return;
+  if(zone==='wish'){
+    const rest=wishes().filter(w=>w.id!==i),k=before?rest.findIndex(w=>w.id===before):rest.length,ids=rest.map(w=>w.id);ids.splice(k<0?ids.length:k,0,i);
+    if(b.status==='wish'&&ids.join()===wishes().map(w=>w.id).join())return render();
+    const c={},old={};ids.forEach((j,n)=>{old['books/'+j]=D.books[j];c['books/'+j]={...D.books[j],ord:n}});
+    if(b.status!=='wish'){const n=c['books/'+i];n.status='wish';for(const x of ['start','end','at'])delete n[x]}
+    put(c);if(b.status!=='wish')toast('위시리스트로 옮겼어요',()=>put(old));return;
+  }
+  if(b.status===zone)return render();
+  if(zone==='now')front=i;move(i,zone);toast(zone==='now'?'읽기 시작했어요':'완독했어요',()=>put({['books/'+i]:b}));
+}
+
 /* ---- 화면들 ---- */
 let shift=0,turn=0,year=null,view=null,page=0,choosing=false,tab='all',word='';
+const credit=()=>books().some(b=>b.yid)?el('small','credit','도서 정보 제공: 예스24'):null;
 const views={
 panel(){
-  const Y=String(new Date().getFullYear()),all=books(),now=all.filter(b=>b.status==='now').sort((a,b)=>(a.start||'').localeCompare(b.start||'')),wish=all.filter(b=>b.status==='wish').sort((a,b)=>(b.added||0)-(a.added||0)),read=done().filter(b=>yearOf(b)===Y);
-  const x=dayPick(quotes(),shift),Q=btn('quote',()=>{shift++;render()});
-  x?Q.append(el('p','',x.text),el('small','',source(x))):Q.append(el('p','dim','마음에 남은 문장을 책 안에 적어두면 여기에 매일 하나씩 나와요'));
-  const zone=(node,status)=>{
-    node.ondragover=e=>{e.preventDefault();node.classList.add('drop')};
-    node.ondragleave=e=>{if(!node.contains(e.relatedTarget))node.classList.remove('drop')};
-    node.ondrop=e=>{e.preventDefault();node.classList.remove('drop');const i=e.dataTransfer.getData('text/plain');if(book(i)&&book(i).status!==status){move(i,status);toast(status==='now'?'읽기 시작했어요':'읽고 싶은 책으로 옮겼어요')}};
-    return node;
-  };
-  const drag=(n,b)=>{n.draggable=true;n.ondragstart=e=>{unpop();e.dataTransfer.setData('text/plain',b.id)};return n};
+  const Y=String(new Date().getFullYear()),all=books(),now=all.filter(b=>b.status==='now').sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.added||0)-(b.added||0)),read=done().filter(b=>yearOf(b)===Y);
+  const x=dayPick(quotes(),shift),xb=x&&book(x.book),Q=btn('quote',()=>{shift++;render()});
+  x?Q.append(el('p','',x.text),el('small','',xb?el('b','',xb.title):null,[xb?.author,x.page?x.page+'p':''].filter(Boolean).map(t=>' · '+t).join(''))):Q.append(el('p','dim','마음에 남은 문장을 책 안에 적어두면 여기에 매일 하나씩 나와요'));
+  const zone=(node,status)=>{node.dataset.zone=status;return node};
+  if(front){const k=now.findIndex(b=>b.id===front);if(k>=0){turn=k;front=null}}
   // 읽는 중
-  const s1=zone(el('section','',lab('reading now',now.length>1?el('span','dim',`${turn%now.length+1}/${now.length}`):null)),'now');
+  const s1=zone(el('section','',lab('reading now',ib('plus','읽는 책 추가',()=>add('now')))),'now');
   if(now.length){
-    const b=now[turn%now.length],total=num(b.pages),at=num(b.at),pc=total?Math.min(100,Math.round(at/total*100)):0,bar=el('div','bar',el('i'));bar.firstChild.style.width=pc+'%';
-    const c=drag(open(btn('',null,cover(b)),b),b);c.style.height='100%';
-    s1.append(el('div','now',el('div','stage',now.length>1?ib('left','이전 책',()=>{turn+=now.length-1;render()}):null,c,now.length>1?ib('right','다음 책',()=>{turn++;render()}):null),
-      el('div','one',b.title),bar,el('div','prog',btn('',()=>progress(b),total?`${at} / ${total}쪽`:'쪽수 적기'),el('span','',pc+'%')),
-      el('div','row',btn('pill',()=>progress(b),'어디까지?'),btn('pill go',()=>{move(b.id,'done');detail(b.id)},'다 읽었어'))));
+    const k=turn%now.length,b=now[k],total=num(b.pages),at=num(b.at),pc=total?Math.min(100,Math.round(at/total*100)):0,bar=el('div','bar',el('i'));bar.firstChild.style.width=pc+'%';
+    const many=now.length>1,dots=el('div','dots',...(many?now.map((o,n)=>{const d=btn(n===k?'on':'',()=>{turn=n;render()});d.setAttribute('aria-label',o.title);return d}):[]));
+    s1.append(el('div','now',dots,el('div','stage',many?ib('left','이전 책',()=>{turn=k+now.length-1;render()}):null,drag(open(btn('',null,cover(b)),b),b),many?ib('right','다음 책',()=>{turn=k+1;render()}):null),
+      el('div','one',b.title),el('small','one dim',b.author||''),btn('far',()=>progress(b),bar,el('span','prog',el('span','',total?`${at} / ${total}p`:'쪽수 적기'),el('span','',pc+'%')))));
   }else s1.append(el('div','empty','읽고 싶은 책을 여기로 끌어오면 읽기 시작!'));
   // 읽고 싶은
-  const w=el('div','wish scroll');
-  for(const b of wish)w.append(drag(open(btn('wi',null,el('div','one',b.title),el('small','one',b.author||'')),b),b));
+  const w=el('div','wish scroll'),wish=wishes();
+  for(const b of wish){const n=drag(open(btn('wi',null,el('div','one',b.title),el('small','one',b.author||'')),b),b);n.dataset.id=b.id;w.append(n)}
   if(!wish.length)w.append(el('div','empty','아직 없어요'));
   const s2=zone(el('section','',lab('wishlist',ib('plus','읽고 싶은 책 추가',()=>add('wish'))),w),'wish');
   // 올해
   const goal=num(D.years?.[Y]?.goal),pages=read.reduce((n,b)=>n+num(b.pages),0),top=f=>{const m={};for(const b of read){const k=f(b);if(k)m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]};
-  const tm=top(b=>+b.end.slice(5,7)),tg=top(b=>b.genre),mon=read.filter(b=>b.end.slice(0,7)===iso().slice(0,7)).length,gb=el('div','bar',el('i'));gb.firstChild.style.width=(goal?Math.min(100,read.length/goal*100):0)+'%';
-  const st=(k,v)=>el('div','',el('span','',k),el('b','',v));
-  const s3=el('section','',lab('this year'),el('div','stat scroll',btn('big',()=>settings(),String(read.length),el('small','',goal?` / ${goal}권`:' 권 · 목표 정하기')),gb,st('읽은 쪽수',pages.toLocaleString()+'쪽'),st('이번 달',mon+'권'),st('가장 많이 읽은 달',tm?`${tm[0]}월 · ${tm[1]}권`:'-'),st('가장 많이 읽은 분야',tg?`${tg[0]} · ${tg[1]}권`:'-')));
-  const head=el('div','head',el('b','','my reading ♡'),el('small','',Y),el('span','gap'),ib('plus','책 추가',()=>add('now')),ib('gear','설정',settings));
+  const tm=top(b=>+b.end.slice(5,7)),tg=top(b=>b.genre),mon=read.filter(b=>b.end.slice(0,7)===iso().slice(0,7)).length,per=goal?Math.min(100,Math.round(read.length/goal*100)):0,gb=el('div','bar',el('i'));gb.firstChild.style.width=per+'%';
+  const st=(k,v,t)=>el('div','',el('span','',k),el('b','',String(v)),t?el('small','',t):null);
+  const s3=zone(el('section','',lab('this year',ib('gear','설정',settings)),el('div','stat scroll',btn('big',()=>settings(),el('b','',String(read.length)),el('small','',goal?` / ${goal}권`:' 권 · 목표 정하기'),el('span','gap'),goal?el('small','',per+'%'):null),gb,st('읽은 페이지',pages.toLocaleString(),'p'),st('가장 많이 읽은 달',tm?tm[0]+'월':'-',tm?` · ${tm[1]}권`:''),st('이번 달',mon,'권'),st('가장 많이 읽은 분야',tg?tg[0]:'-',tg?` · ${tg[1]}권`:''))),'done');
   const ex=all.some(b=>b.ex)?el('div','note',el('span','','지금은 예시 책이 들어 있어요.'),btn('',clearEx,'예시 비우기')):!all.length?el('div','note',btn('',fillEx,'예시 책 넣어보기')):null;
-  return el('div','card panel',head,Q,el('div','three',s1,s2,s3),ex);
+  return el('div','card panel',Q,el('div','three',s1,s2,s3),ex);
 },
 cal(){
   view||=new Date(new Date().getFullYear(),new Date().getMonth(),1);
@@ -141,7 +191,7 @@ cal(){
       const s=b.start,e=b.status==='now'?today:b.end;if(e<a||s>z||e<s)continue;
       const i=Math.max(0,days.findIndex(d=>iso(d)===s)),k=days.findIndex(d=>iso(d)===e),j=k<0?6:k;
       let l=lanes.findIndex(end=>end<i);if(l<0)l=lanes.length;if(l>3)continue;lanes[l]=j;
-      const t=open(btn('tp',null),b);t.style.cssText=`left:${(i+.04)/7*100}%;width:${(j-i+.92)/7*100}%;top:${24+l*13}px;background-color:${colorOf(b)}`;row.append(t);
+      const t=open(btn('tp',null),b);t.style.cssText=`left:${(i+.04)/7*100}%;width:${(j-i+.92)/7*100}%;top:${22+l*9}px;--c:${colorOf(b)}`;row.append(t);
     }
     days.forEach((d,i)=>{
       const on=bs.filter(b=>b.status==='done'&&b.end===iso(d));
@@ -162,7 +212,7 @@ shelf(){
       el('div','foot',raise('인생책',fav),raise('하트 다섯 개',five),el('span','','읽은 쪽수 ',el('b','',bs.reduce((n,b)=>n+num(b.pages),0).toLocaleString())),btn('letter',()=>letter(Y),info.letter||'나에게 한마디 적기'))));
   }
   const wrap=el('div','scroll',box);wrap.style.cssText='flex:1;min-height:0;padding-top:4px';
-  return el('div','card cal',el('div','head',el('b','','shelf of years ♡')),wrap);
+  return el('div','card cal',el('div','head',el('b','','shelf of years')),wrap);
 },
 all(){
   const bs=done(),W=Math.max(200,innerWidth-44),wide=b=>Math.max(13,Math.min(30,Math.round(9+(num(b.pages)||220)/32)))+1;
@@ -180,30 +230,40 @@ all(){
   const per=Math.max(1,Math.min(4,Math.floor((innerHeight-66)/140))),pages=Math.max(1,Math.ceil(rows.length/per));page=Math.max(0,Math.min(page,pages-1));
   const box=el('div','scroll');box.style.cssText='flex:1;min-height:0;display:flex;flex-direction:column;gap:12px';
   if(bs.length)for(const r of rows.slice(page*per,page*per+per))box.append(el('div','shelf',...r));else box.append(el('div','empty','다 읽은 책이 모두 여기에 모여요'));
-  return el('div','card cal',el('div','head',el('b','','all my books ♡'),el('small','',choosing?'표지로 세울 책을 눌러줘요 (한 해에 두 권)':bs.length+'권'),el('span','gap'),pages>1?ib('left','이전',()=>{page--;render()}):null,pages>1?el('small','',`${page+1}/${pages}`):null,pages>1?ib('right','다음',()=>{page++;render()}):null,ib('heart','표지로 세울 책 고르기',()=>{choosing=!choosing;render()},choosing)),box);
+  return el('div','card cal',el('div','head',el('b','','all my books'),el('small','',choosing?'표지로 세울 책을 눌러줘요 (한 해에 두 권)':bs.length+'권'),el('span','gap'),pages>1?ib('left','이전',()=>{page--;render()}):null,pages>1?el('small','',`${page+1}/${pages}`):null,pages>1?ib('right','다음',()=>{page++;render()}):null,ib('heart','표지로 세울 책 고르기',()=>{choosing=!choosing;render()},choosing)),box);
 },
 awards(){
   const ys=years();year=ys.includes(year)?year:ys[0];const A=D.awards?.[year]||{},read=done().filter(b=>yearOf(b)===year),go=n=>{year=ys[ys.indexOf(year)-n]||year;render()};
-  const one=(key,name,pool)=>{const b=book(A[key]);return el('section','',lab(name),btn('pick',()=>choose(name,pool,i=>patch('awards',year,{[key]:i})),b?cover(b):el('div','blank','고르기'),b?el('b','',b.title):null,b?el('span','dim',b.memo||b.author||''):null))};
-  const qq=D.quotes?.[A.quote],qs=el('section','',lab('올해의 문장'),btn('pick',()=>chooseQuote(i=>patch('awards',year,{quote:i})),qq?el('div','q',el('span','',qq.text)):el('div','blank','고르기'),qq?el('span','dim',source(qq)):null));
-  const who=A.author,his=done().filter(b=>who&&b.author===who),as=el('section','',lab('올해의 작가'),btn('pick',chooseAuthor,who?el('div','name',who):el('div','blank','고르기'),who?el('div','minis',...his.slice(0,12).map(cover)):null,who?el('span','dim',`지금까지 ${his.length}권`):null));
-  function chooseAuthor(){const m=modal('올해의 작가'),names=[...new Set(read.map(b=>b.author).filter(Boolean))];if(!names.length)m.append(el('div','empty','이 해에 다 읽은 책이 아직 없어요'));for(const n of names)m.append(btn('ql',()=>{closeModal();patch('awards',year,{author:n})},n,el('small','',done().filter(b=>b.author===n).map(b=>b.title).join(', '))));none(m,()=>patch('awards',year,{author:null}))}
+  const say=(key,ph,old)=>btn('say'+(A[key]||old?'':' dim'),()=>{const t=input('area',A[key]||old||'',null,{maxLength:300}),m=modal(ph);m.append(field('한마디',t),el('p','',' '),el('div','row',btn('pill go',()=>{const v=t.value.trim();closeModal();patch('awards',year,{[key]:v})},'저장')));t.focus()},A[key]||old||'한마디 적기');
+  const sec=(name,pick,body,foot)=>el('section','',lab(name,ib('plus',name+' 고르기',pick)),el('div','body',...body),foot);
+  const blank=pick=>[btn('blank',pick,'고르기')];
+  const one=(key,name,pool)=>{const b=book(A[key]),pick=()=>choose(name,pool,i=>patch('awards',year,{[key]:i}));return sec(name,pick,b?[cbtn(b),el('b','',b.title),el('small','dim',b.author||''),b.pub?el('small','dim',b.pub):null]:blank(pick),b?say(key+'T',name,b.memo):null)};
+  const qq=D.quotes?.[A.quote],pq=()=>chooseQuote(i=>patch('awards',year,{quote:i})),qs=sec('올해의 구절',pq,qq?[el('div','q',qq.text),btn('from dim',()=>book(qq.book)&&openBook(qq.book),source(qq))]:blank(pq),qq?say('quoteT','올해의 구절'):null);
+  const who=A.author,his=done().filter(b=>who&&b.author===who);
+  const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.onchange=async()=>{if(!file.files[0])return;try{patch('awards',year,{pic:await shrink(file.files[0])})}catch{toast('이 사진은 열 수 없어요')}};
+  const face=btn('face',()=>file.click(),okUrl(A.pic)?Object.assign(new Image(),{src:A.pic,alt:''}):[...(who||' ')][0]);face.title='누르면 작가 사진을 넣을 수 있어요';
+  const as=sec('올해의 작가',chooseAuthor,who?[face,file,el('b','',who),el('small','dim',`지금까지 ${his.length}권`),el('div','minis',...his.slice(0,14).map(cbtn))]:blank(chooseAuthor),who?say('authorT','올해의 작가'):null);
+  function chooseAuthor(){const m=modal('올해의 작가'),names=[...new Set(read.map(b=>b.author).filter(Boolean))],set=n=>{closeModal();patch('awards',year,n===A.author?{author:n}:{author:n,pic:null,authorT:null})};if(!names.length)m.append(el('div','empty','이 해에 다 읽은 책이 아직 없어요'));for(const n of names)m.append(btn('ql',()=>set(n),n,el('small','',done().filter(b=>b.author===n).map(b=>b.title).join(', '))));none(m,()=>set(null))}
   const any=A.lit||A.non||A.quote||A.author,g=el('div','aw scroll',one('lit','올해의 문학',read.filter(b=>LIT.includes(b.genre))),one('non','올해의 비문학',read.filter(b=>!LIT.includes(b.genre))),qs,as);
-  return el('div','card cal',el('div','head',el('b','',`${year} awards ♡`),el('span','gap'),any?ib('share','이미지로 저장',()=>share(`${year} 어워드`,()=>awardShots(year,{lit:book(A.lit),non:book(A.non),quote:qq&&{text:qq.text,from:source(qq),color:colorOf(book(qq.book)||{title:qq.text})},author:who&&{name:who,books:his}},colorOf))):null,ib('left','이전 해',()=>go(-1)),ib('right','다음 해',()=>go(1))),g);
+  return el('div','card cal',el('div','head',el('b','',`${year} awards`),el('span','gap'),any?ib('share','이미지로 저장',()=>share(`${year} 어워드`,()=>awardShots(year,{lit:book(A.lit),non:book(A.non),quote:qq&&{text:qq.text,from:source(qq),color:colorOf(book(qq.book)||{title:qq.text})},author:who&&{name:who,books:his}},colorOf))):null,ib('left','이전 해',()=>go(-1)),ib('right','다음 해',()=>go(1))),g);
 },
 favs(){
   const top=done().filter(b=>b.fav).reverse(),five=done().filter(b=>b.rating===5&&!b.fav).reverse(),qs=quotes().sort((a,b)=>(b.added||0)-(a.added||0)),grid=a=>el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title));return c}));
-  const l=el('div','scroll',lab('인생책 ♥'),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
-  const r=el('div','scroll');r.style.flex='1';for(const x of qs)r.append(btn('ql',()=>x.book&&book(x.book)?detail(x.book):null,x.text,el('small','',source(x))));if(!qs.length)r.append(el('div','empty','책 안에서 문장을 적으면 모여요'));
-  return el('div','card cal',el('div','head',el('b','','favorites & quotes ♡')),el('div','two',el('section','',l),el('section','',lab('마음에 남은 문장',el('span','dim',qs.length+'개')),r)));
+  const l=el('div','scroll',lab('인생책'),top.length?grid(top):el('div','empty','책 안에서 하트를 누르면 모여요'),five.length?lab('하트 다섯 개'):null,five.length?grid(five):null);l.style.flex='1';
+  const r=el('div','scroll');r.style.flex='1';for(const x of qs)r.append(btn('ql',()=>x.book&&book(x.book)?openBook(x.book):null,x.text,el('small','',source(x))));if(!qs.length)r.append(el('div','empty','책 안에서 문장을 적으면 모여요'));
+  return el('div','card cal',el('div','head',el('b','','favorites & quotes')),el('div','two',el('section','',l),el('section','',lab('마음에 남은 문장',el('span','dim',qs.length+'개')),r)));
 },
 quote(){
   const x=dayPick(quotes(),shift),memo=set().quote==='memo',b=x&&book(x.book),flip=ib('note','디자인 바꾸기',e=>{e.stopPropagation();patch('set','main',{quote:memo?null:'memo'})});
   const n=el('div',memo?'solo memo':'card solo',x?el('div','scroll',x.text):el('div','empty','아직 적어둔 문장이 없어요'),x?el('small','dim',source(x)):null,flip);
   if(memo)n.style.setProperty('--c',colorOf(b||{title:x?.text||'문장'}));
   n.onclick=()=>{shift++;render()};
-  if(b){const s=n.querySelector('small');s.style.alignSelf='flex-start';s.onclick=e=>{e.stopPropagation();detail(b.id)};hover(s,b)}
+  if(b){const s=n.querySelector('small');s.style.alignSelf='flex-start';s.onclick=e=>{e.stopPropagation();openBook(b.id)};hover(s,b)}
   return n;
+},
+book(){
+  const i=q.get('id'),b=book(i);if(!b)return el('div','card empty','책을 찾을 수 없어요');
+  document.title=b.title;const p=el('div','page scroll');bookForm(i,p,()=>{flush();render(true)});return p;
 },
 library(){
   const f=el('input','find');f.type='search';f.placeholder='제목이나 작가 찾기';f.value=word;f.id='find';f.oninput=()=>{word=f.value;fill()};
@@ -211,12 +271,19 @@ library(){
   const fill=()=>{const w=word.trim().toLowerCase(),a=books().filter(b=>(tab==='all'||b.status===tab)&&(!w||(b.title+' '+(b.author||'')).toLowerCase().includes(w))).sort((a,b)=>(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.added||0)-(a.added||0));
     g.replaceChildren(a.length?el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title),el('div','hearts',b.status==='done'?hearts(b.rating):''));return c})):el('div','empty','책이 없어요'))};
   fill();
-  return el('div','card cal',el('div','head',el('b','','my library ♡'),el('small','',books().length+'권'),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
+  return el('div','card cal',el('div','head',el('b','','my library'),el('small','',books().length+'권'),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
 }};
-function render(){
+const canon=o=>o&&typeof o==='object'?Object.keys(o).sort().map(k=>[k,canon(o[k])]):o;
+const sig=()=>JSON.stringify(canon([D.books?.[q.get('id')],quotes().filter(x=>x.book===q.get('id')),set().theme]));
+let seen='';
+function render(force){
+  if(held){late=true;return}
+  if(VIEW==='book'&&force!==true){const s=sig();if(app.firstChild&&s===seen)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return}
+  if(VIEW==='book')seen=sig();
   document.documentElement.classList.toggle('serif',set().theme==='serif');
   const old=document.activeElement?.id==='find'?document.activeElement.selectionStart:null,top=[...app.querySelectorAll('.scroll')].map(s=>s.scrollTop);unpop();
   app.replaceChildren((views[VIEW]||views.panel)());
+  const cr=credit();if(cr&&VIEW!=='quote')app.append(cr);
   app.querySelectorAll('.scroll').forEach((s,i)=>{s.scrollTop=top[i]||0});
   if(old!=null){const f=document.getElementById('find');f?.focus();f?.setSelectionRange(old,old)}
 }
@@ -230,8 +297,9 @@ function move(i,status){
   patch('books',i,v);
 }
 let onClose=null;
-function closeModal(){const f=onClose;onClose=null;document.querySelector('.modal')?.remove();f?.()}
+function closeModal(){flush();const f=onClose;onClose=null;document.querySelector('.modal')?.remove();f?.()}
 function modal(title,back){
+  flush();
   onClose=null;document.querySelector('.modal')?.remove();unpop();
   const box=el('div','in scroll'),m=el('div','modal',el('div','head',back?ib('back','뒤로',back):null,el('b','',title),el('span','gap'),ib('x','닫기',()=>{document.activeElement?.blur();closeModal()})),box);
   m.setAttribute('role','dialog');m.setAttribute('aria-label',title);document.body.append(m);return box;
@@ -243,7 +311,7 @@ const enter=(i,fn)=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isCo
 const none=(m,fn)=>m.append(el('div','row',btn('pill',()=>{closeModal();fn()},'비워두기')));
 function progress(b){
   const m=modal(b.title),i=input('number',b.at||'',null,{min:0,max:num(b.pages)||99999,inputMode:'numeric'}),p=input('number',b.pages||'',null,{min:0,inputMode:'numeric'}),ok=()=>{const pages=num(p.value),at=pages?Math.min(pages,num(i.value)):num(i.value);closeModal();patch('books',b.id,{at,pages})};
-  m.append(el('div','fs',field('여기까지 읽었어요 (쪽)',i),field('전체 쪽수',p)),el('div','row',btn('pill go',ok,'저장')));enter(i,ok);enter(p,ok);i.focus();i.select();
+  m.append(el('div','fs',field('여기까지 읽었어요 (쪽)',i),field('전체 쪽수',p)),el('div','row',btn('pill go',ok,'저장'),btn('pill',()=>{const old=D.books[b.id];closeModal();move(b.id,'done');toast('완독했어요',()=>put({['books/'+b.id]:old}))},'다 읽었어')));enter(i,ok);enter(p,ok);i.focus();i.select();
 }
 function letter(Y){
   const t=input('area',D.years?.[Y]?.letter,null,{maxLength:200}),m=modal(`${Y}년의 나에게`);
@@ -255,29 +323,41 @@ function choose(name,pool,fn){
 }
 function chooseQuote(fn){const m=modal('올해의 문장'),a=quotes();if(!a.length)return m.append(el('div','empty','책 안에서 문장을 먼저 적어주세요'));for(const x of a)m.append(btn('ql',()=>{closeModal();fn(x.id)},x.text,el('small','',source(x))));none(m,()=>fn(null))}
 
-/* 책 찾기: 카카오 키가 있으면 카카오, 없으면 오픈 라이브러리 */
+/* 책 찾기: 예스24(내 구글 계정의 연결 통로를 거친다), 연결 전이면 오픈 라이브러리 */
+const GAS=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const genreOf=s=>[['에세이','에세이'],['시집','시'],['한국시','시'],['소설','소설'],['자기계발','자기계발'],['경제','경제'],['인문','인문'],['역사','인문'],['사회','사회'],['과학','과학'],['예술','예술']].find(([k])=>(s||'').includes(k))?.[1];
 async function search(w){
-  const key=set().kakao;
-  if(key){
-    const r=await fetch('https://dapi.kakao.com/v3/search/book?size=12&query='+encodeURIComponent(w),{headers:{Authorization:'KakaoAK '+key}});
-    if(r.ok)return (await r.json()).documents.map(d=>({title:d.title,author:(d.authors||[]).join(', '),cover:(d.thumbnail||'').replace(/^http:/,'https:'),sub:[d.publisher,(d.datetime||'').slice(0,4)].filter(Boolean).join(' · ')}));
-    if(r.status===401||r.status===403)toast('카카오 키를 확인해주세요');
+  const u=set().y24;
+  if(GAS.test(u||'')){
+    const r=await (await fetch(u+'?q='+encodeURIComponent(w))).json();if(r.error)throw Error(r.error);
+    return r.items.map(d=>({title:d.title,author:(d.author||'').split('/')[0].replace(/\s*(저자|저|글|지음)$/,'').trim(),yid:String(d.id),pub:d.publisher,pages:d.pages,genre:genreOf(d.genre),sub:[d.publisher,(d.date||'').slice(0,4)].filter(Boolean).join(' · ')}));
   }
   const r=await fetch('https://openlibrary.org/search.json?limit=12&fields=title,author_name,cover_i,number_of_pages_median,first_publish_year&q='+encodeURIComponent(w));if(!r.ok)throw 0;
   return (await r.json()).docs.map(d=>({title:d.title,author:(d.author_name||[]).slice(0,2).join(', '),cover:d.cover_i?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'',pages:d.number_of_pages_median,sub:String(d.first_publish_year||'')}));
+}
+/* 표지 없는 책을 한 권씩 찾아서 채운다 */
+async function fillCovers(){
+  const flat=t=>(t||'').replace(/[^\p{L}\p{N}]/gu,''),todo=books().filter(b=>!coverUrl(b));let n=0,k=0;
+  for(const b of todo){
+    toast(`표지 찾는 중 ${++k}/${todo.length}`);
+    try{const a=await search(b.title),who=flat((b.author||'').split(' ').at(-1)),t=flat(b.title),r=a.find(r=>flat(r.title).startsWith(t)&&flat(r.author).includes(who))||a.find(r=>flat(r.author).includes(who)&&flat(r.title).includes(t));
+      if(r?.yid&&book(b.id)){const c=await mainColor(coverUrl(r));patch('books',b.id,{yid:r.yid,pub:r.pub,...(c?{color:c}:{})});n++}}catch{}
+    await new Promise(r=>setTimeout(r,350));
+  }
+  toast(todo.length?`${todo.length}권 중 ${n}권 표지를 넣었어요`:'표지 없는 책이 없어요');
 }
 function add(status){
   const m=modal('책 추가'),i=input('text','',null,{placeholder:'제목이나 작가로 찾기',maxLength:80}),out=el('div');let st=status,n=0;
   const tabs=el('div','tabs'),paint=()=>tabs.replaceChildren(...Object.entries(STATUS).map(([k,t])=>btn('pill'+(st===k?' on':''),()=>{st=k;paint()},t)));paint();
   const save=async r=>{
-    const k=id(),b={title:r.title.slice(0,120),status:st,added:Date.now()};if(r.author)b.author=r.author.slice(0,80);if(okUrl(r.cover))b.cover=r.cover;if(num(r.pages))b.pages=num(r.pages);
+    const k=id(),b={title:r.title.slice(0,120),status:st,added:Date.now()};if(r.author)b.author=r.author.slice(0,80);if(okUrl(r.cover))b.cover=r.cover;if(num(r.pages))b.pages=num(r.pages);for(const x of ['yid','pub','genre'])if(r[x])b[x]=r[x];
     if(st!=='wish')b.start=iso();if(st==='done'){b.end=iso();if(b.pages)b.at=b.pages}
-    put({['books/'+k]:b});detail(k);if(b.cover){const c=await mainColor(b.cover);if(c&&book(k))patch('books',k,{color:c})}
+    if(st==='now')front=k;closeModal();put({['books/'+k]:b});toast('추가했어요',()=>openBook(k),'기록하기');const u=coverUrl(b);if(u){const c=await mainColor(u);if(c&&book(k))patch('books',k,{color:c})}
   };
-  const manual=()=>btn('res',()=>save({title:i.value.trim()}),el('div','',`"${i.value.trim()}" 직접 추가하기`,el('small','','표지랑 작가는 다음 화면에서 넣을 수 있어요')));
+  const manual=()=>btn('res',()=>save({title:i.value.trim()}),el('div','',`"${i.value.trim()}" 직접 추가하기`,el('small','','표지랑 작가는 책 페이지에서 넣을 수 있어요')));
   const run=async()=>{const w=i.value.trim();if(!w)return i.focus();const t=++n;out.replaceChildren(el('div','empty','찾는 중...'));
     let a=[],bad=false;try{a=await search(w)}catch{bad=true}if(t!==n)return;
-    out.replaceChildren(...a.map(r=>btn('res',()=>save(r),cover(r),el('div','',el('div','one',r.title),el('small','one',[r.author,r.sub].filter(Boolean).join(' · '))))),...(a.length?[]:[el('div','empty',bad?'지금은 책을 찾을 수 없어요':'찾은 책이 없어요')]),manual())};
+    out.replaceChildren(...a.map(r=>btn('res',()=>save(r),cover(r),el('div','',el('div','one',r.title),el('small','one',[r.author,r.sub].filter(Boolean).join(' · '))))),...(a.length?[]:[el('div','empty',bad?'지금은 책을 찾을 수 없어요':'찾은 책이 없어요')]),manual(),...(a.some(r=>r.yid)?[el('div','empty','도서 정보 제공: 예스24')]:[]))};
   enter(i,run);m.append(tabs,el('div','row',i,btn('pill go',run,'찾기')),out);i.className='find';i.style.flex='1';i.style.width='0';i.focus();
 }
 /* 표지에서 어울리는 색 뽑기 */
@@ -292,29 +372,49 @@ async function mainColor(src){
 function shrink(file){ // 직접 올린 표지는 작게 줄여서 저장
   return new Promise((ok,no)=>{const m=new Image(),u=URL.createObjectURL(file);m.onerror=no;m.onload=()=>{const k=Math.min(1,300/m.width,450/m.height),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};m.src=u});
 }
+const flushers=new Set(),flush=()=>[...flushers].forEach(f=>f());addEventListener('pagehide',flush);
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+function auto(node,fn){let t;const go=()=>{clearTimeout(t);flushers.delete(go);fn(node.value.trim())};node.oninput=()=>{if(node.tagName==='TEXTAREA')grow(node);clearTimeout(t);t=setTimeout(go,800);flushers.add(go)};node.onchange=()=>{if(flushers.has(go))go()};return node}
+const TPL={lit:[['one','한 문장으로 말하면'],['plot','줄거리'],['who','마음에 남은 인물'],['scene','좋았던 장면'],['after','다 읽고 나서']],non:[['about','이 책이 하는 이야기'],['why','왜 읽었나'],['key','핵심 내용'],['learn','새로 알게 된 것'],['use','나에게 적용해보기']]};
+/* 표지를 누르면 책 페이지: 컴퓨터는 새 탭, 폰은 위젯 안에서 */
+function openBook(i){
+  unpop();
+  if(matchMedia('(hover:hover)').matches||innerHeight<480){const u=new URL(location.href);u.search='';u.searchParams.set('v','book');if(ROOM)u.searchParams.set('room',ROOM);u.searchParams.set('id',i);if(window.open(u,'_blank'))return}
+  detail(i);
+}
 function detail(i){
-  const b=book(i);if(!b)return;const m=modal('책 기록'),save=v=>patch('books',i,v),again=()=>{const y=m.scrollTop;detail(i);const n=document.querySelector('.modal .in');if(n)n.scrollTop=y};
+  if(!book(i))return;const m=modal('책 기록');
+  bookForm(i,m,()=>{const y=m.scrollTop;detail(i);const n=document.querySelector('.modal .in');if(n)n.scrollTop=y});
+}
+function bookForm(i,box,again){
+  const b=book(i),save=v=>patch('books',i,v);
   const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;file.onchange=async()=>{if(!file.files[0])return;try{const c=await shrink(file.files[0]);save({cover:c,color:await mainColor(c)});again()}catch{toast('이 사진은 열 수 없어요')}};
-  const cv=btn('',()=>file.click(),cover(b));cv.title='누르면 표지를 바꿀 수 있어요';cv.style.alignSelf='flex-start';
+  const cv=btn('big-cv',()=>file.click(),cover(b));cv.title='누르면 표지를 바꿀 수 있어요';
   const rate=el('div','rate');for(let n=1;n<=5;n++){const h=btn(n<=(b.rating||0)?'on':'',()=>{save({rating:b.rating===n?null:n});again()},'♥');h.setAttribute('aria-label',`하트 ${n}개`);rate.append(h)}
-  const g=el('select');g.append(...['',...GENRES].map(x=>{const o=el('option','',x||'고르기');o.value=x;return o}));g.value=b.genre||'';g.onchange=()=>save({genre:g.value});
-  const title=input('text',b.title,v=>v?save({title:v}):0,{maxLength:120});
-  m.append(el('div','top',el('div','',cv,file),el('div','',field('제목',title),field('작가',input('text',b.author,v=>save({author:v}),{maxLength:80})),el('div','row',rate,ib('heart','인생책',()=>{save({fav:b.fav?null:true});again()},!!b.fav),el('span','dim',b.fav?'인생책이에요':'')))));
-  m.querySelector('.top').firstChild.style.flex='none';
-  m.append(el('div','tabs',...Object.entries(STATUS).map(([k,t])=>btn('pill'+(b.status===k?' on':''),()=>{move(i,k);again()},t))));
-  const dates=(k)=>v=>{const o=book(i),n={...o,[k]:v};if(n.start&&n.end&&n.end<n.start){toast('끝난 날이 시작한 날보다 빨라요');return again()}save({[k]:v})};
-  m.append(el('div','fs',b.status!=='wish'?field('시작한 날',input('date',b.start,dates('start'))):null,b.status==='done'?field('다 읽은 날',input('date',b.end,dates('end'))):null,field('분야',g),field('전체 쪽수',input('number',b.pages,v=>save({pages:num(v)}),{min:0})),b.status==='now'?field('여기까지 읽었어요',input('number',b.at,v=>save({at:num(v)}),{min:0})):null));
-  m.append(el('div','fs',field('한줄평',input('text',b.memo,v=>save({memo:v}),{maxLength:100}))),el('div','fs',field('감상',input('area',b.note,v=>save({note:v}),{maxLength:5000,rows:4}))));
-  const qs=quotes().filter(x=>x.book===i),nq=input('area','',null,{placeholder:'마음에 남은 문장',maxLength:600}),np=input('number','',null,{placeholder:'쪽',min:0}),addq=()=>{const t=nq.value.trim();if(!t)return nq.focus();const v={text:t,book:i,added:Date.now()};if(num(np.value))v.page=num(np.value);nq.value=np.value='';{const {ex,id:_,...mine}=book(i);put({['quotes/'+id()]:v,...(ex?{['books/'+i]:mine}:{})})}again()};
-  np.className=nq.className='line';np.style.width='70px';np.setAttribute('aria-label','쪽');nq.setAttribute('aria-label','마음에 남은 문장');nq.style.minHeight='54px';
-  m.append(lab('마음에 남은 문장'),...qs.map(x=>el('div','ql',x.text,el('small','',x.page?`${x.page}쪽 · `:'',btn('',()=>{const {id:k,...v}=x;put({['quotes/'+k]:null});again();toast('지웠어요',()=>{put({['quotes/'+k]:v});if(document.querySelector('.modal'))again()})},'지우기')))),el('div','f',nq),el('p','',' '),el('div','row',np,btn('pill go',addq,'문장 저장')),el('p','',' '));
-  const link=input('url',b.link,v=>{if(v&&!/^https:\/\//.test(v))return toast('https로 시작하는 주소를 넣어주세요');save({link:v});again()},{placeholder:'긴 독후감을 쓴 노션 페이지 주소'});
-  m.append(el('div','fs',field('독서 노트 링크',link)),el('div','row',/^https:\/\//.test(b.link||'')?btn('pill',()=>window.open(b.link,'_blank','noopener'),'노트 열기'):null,el('span','gap'),btn('dim',()=>{const mine=quotes().filter(x=>x.book===i),del={['books/'+i]:null},back={['books/'+i]:D.books[i]};for(const x of mine){del['quotes/'+x.id]=null;back['quotes/'+x.id]=D.quotes[x.id]}closeModal();put(del);toast('책을 지웠어요',()=>put(back))},'이 책 지우기')));
+  const g=el('select');g.append(...['',...GENRES].map(x=>{const o=el('option','',x||'고르기');o.value=x;return o}));g.value=b.genre||'';g.onchange=()=>{save({genre:g.value});g.blur();again()};
+  const dates=k=>v=>{const n={...book(i),[k]:v};if(n.start&&n.end&&n.end<n.start){toast('끝난 날이 시작한 날보다 빨라요');return again()}save({[k]:v})};
+  const seg=(o,on,fn)=>el('div','tabs',...o.map(([k,t])=>btn('pill'+(on===k?' on':''),()=>fn(k),t)));
+  const side=el('div','side',cv,file,el('div','row',rate,ib('heart','인생책',()=>{save({fav:b.fav?null:true});again()},!!b.fav)),
+    seg(Object.entries(STATUS),b.status,k=>{move(i,k);again()}),
+    el('div','facts',b.status!=='wish'?field('시작한 날',input('date',b.start,dates('start'))):null,b.status==='done'?field('다 읽은 날',input('date',b.end,dates('end'))):null,b.status==='now'?field('여기까지',input('number',b.at,v=>save({at:num(v)}),{min:0})):null,field('전체 쪽수',input('number',b.pages,v=>save({pages:num(v)}),{min:0})),field('분야',g),field('출판사',input('text',b.pub,v=>save({pub:v}),{maxLength:60}))));
+  if(/^\d+$/.test(b.yid||'')){const a=el('a','dim','예스24에서 보기');a.href='https://www.yes24.com/product/goods/'+b.yid;a.target='_blank';a.rel='noopener noreferrer';side.append(a)}
+  const title=input('text',b.title,v=>v?save({title:v}):0,{maxLength:120}),author=input('text',b.author,v=>save({author:v}),{maxLength:80,placeholder:'작가'}),memo=auto(input('text',b.memo,null,{maxLength:100,placeholder:'한줄평'}),v=>save({memo:v}));
+  title.className='t1';author.className='t2';memo.className='t3';title.setAttribute('aria-label','제목');author.setAttribute('aria-label','작가');memo.setAttribute('aria-label','한줄평');
+  const area=(v,fn,more)=>{const t=auto(input('area',v,null,{maxLength:5000,rows:2,...more}),fn);requestAnimationFrame(()=>grow(t));return t};
+  const kind=b.kind||(b.genre&&!LIT.includes(b.genre)?'non':'lit'),write=k=>v=>{const n={...book(i)?.n,[k]:v};if(!v)delete n[k];save({n:Object.keys(n).length?n:null})};
+  const main=el('div','main',title,author,memo,el('div','lab',el('span','','독서 노트'),seg([['lit','문학'],['non','비문학']],kind,k=>{save({kind:k});again()})),
+    ...TPL[kind].map(([k,t])=>field(t,area(b.n?.[k],write(k)))),b.note?field('감상',area(b.note,v=>save({note:v}))):null);
+  const qs=quotes().filter(x=>x.book===i).sort((a,b)=>(a.page||0)-(b.page||0)||(a.added||0)-(b.added||0)),nq=input('area','',null,{placeholder:'마음에 남은 구절',maxLength:600,rows:2}),np=input('number','',null,{placeholder:'쪽',min:0}),addq=()=>{const t=nq.value.trim();if(!t)return nq.focus();const v={text:t,book:i,added:Date.now()};if(num(np.value))v.page=num(np.value);nq.value=np.value='';{const {ex,id:_,...mine}=book(i);put({['quotes/'+id()]:v,...(ex?{['books/'+i]:mine}:{})})}again()};
+  nq.oninput=()=>grow(nq);np.className=nq.className='line';np.style.width='70px';np.setAttribute('aria-label','쪽');nq.setAttribute('aria-label','마음에 남은 구절');
+  main.append(lab('이 책의 구절',el('span','dim',qs.length+'개')),...qs.map(x=>el('div','ql bar-l',x.text,el('small','',x.page?`${x.page}p · `:'',btn('',()=>{const {id:k,...v}=x;put({['quotes/'+k]:null});again();toast('지웠어요',()=>{put({['quotes/'+k]:v});again()})},'지우기')))),nq,el('div','row end',np,btn('pill go',addq,'구절 저장')));
+  const link=input('url',b.link,v=>{if(v&&!/^https:\/\//.test(v))return toast('https로 시작하는 주소를 넣어주세요');save({link:v});again()},{placeholder:'노션에 따로 쓴 글이 있으면 주소를 붙여주세요'});
+  main.append(field('노션 링크',link),el('div','row end',/^https:\/\//.test(b.link||'')?btn('pill',()=>window.open(b.link,'_blank','noopener'),'노션에서 열기'):null,el('span','gap'),btn('dim',()=>{const mine=quotes().filter(x=>x.book===i),del={['books/'+i]:null},back={['books/'+i]:D.books[i]};for(const x of mine){del['quotes/'+x.id]=null;back['quotes/'+x.id]=D.quotes[x.id]}flushers.clear();closeModal();put(del);if(VIEW==='book')render(true);toast('책을 지웠어요',()=>{put(back);if(VIEW==='book')render(true)})},'이 책 지우기')));
+  box.append(el('div','bk',side,main));
 }
 function settings(){
-  const Y=String(new Date().getFullYear()),s=set(),m=modal('설정'),goal=input('number',D.years?.[Y]?.goal,v=>patch('years',Y,{goal:num(v)||null}),{min:0,inputMode:'numeric'}),key=input('password',s.kakao,v=>{patch('set','main',{kakao:v});toast(v?'이제 카카오에서 책을 찾아요':'키를 지웠어요')},{autocomplete:'off',placeholder:'REST API 키'});
+  const Y=String(new Date().getFullYear()),s=set(),m=modal('설정'),goal=input('number',D.years?.[Y]?.goal,v=>patch('years',Y,{goal:num(v)||null}),{min:0,inputMode:'numeric'}),key=input('url',s.y24,v=>{if(v&&!GAS.test(v))return toast('script.google.com으로 시작해서 /exec로 끝나는 주소예요');patch('set','main',{y24:v});toast(v?'이제 예스24에서 책을 찾아요':'연결을 지웠어요');settings()},{autocomplete:'off',placeholder:'https://script.google.com/macros/s/.../exec'});
   m.append(el('div','fs',field(`${Y}년 목표 (권)`,goal)),el('div','f',el('span','','글씨체'),el('div','tabs',...[['','심플'],['serif','바탕체']].map(([k,t])=>btn('pill'+((s.theme||'')===k?' on':''),()=>{patch('set','main',{theme:k});settings()},t)))),
-    el('div','fs',field('카카오 책 검색 키',key)),el('p','dim','키를 넣으면 한국 책 표지랑 작가가 훨씬 잘 나와요. 키는 이 독서 일지에만 저장돼요.'));
+    el('div','fs',field('예스24 연결 주소',key)),s.y24?el('div','row',btn('pill',()=>{closeModal();fillCovers()},'표지 없는 책 한번에 채우기')):el('p','dim','연결하면 책을 찾을 때 표지, 작가, 출판사, 쪽수가 자동으로 들어와요.'));
 }
 function fillEx(){const c={};for(const k of ['books','quotes'])for(const [i,v] of Object.entries(EXAMPLES[k]))c[`${k}/${i}`]={...v,ex:true};for(const k of ['awards','years'])for(const [i,v] of Object.entries(EXAMPLES[k]))if(!D[k]?.[i])c[`${k}/${i}`]={...v,ex:true};put(c)}
 function clearEx(){
@@ -336,7 +436,7 @@ async function share(name,make){
   }catch(e){console.error(e);m.replaceChildren(el('div','empty','그림을 만들지 못했어요. 다시 해주세요'))}
 }
 let tt;
-function toast(text,undo){document.querySelector('.toast')?.remove();clearTimeout(tt);const t=el('div','toast',text);t.setAttribute('role','status');if(undo)t.append(btn('',()=>{t.remove();undo()},'되돌리기'));document.body.append(t);tt=setTimeout(()=>t.remove(),6000)}
+function toast(text,undo,name='되돌리기'){document.querySelector('.toast')?.remove();clearTimeout(tt);const t=el('div','toast',text);t.setAttribute('role','status');if(undo)t.append(btn('',()=>{t.remove();undo()},name));document.body.append(t);tt=setTimeout(()=>t.remove(),6000)}
 
 let day=iso(),size;
 const roll=()=>{if(iso()!==day){day=iso();view=null;if(live)render()}};
