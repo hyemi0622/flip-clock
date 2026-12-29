@@ -87,13 +87,19 @@ const cbtn=b=>open(btn('',null,cover(b)),b);
 let ratio={};try{ratio=JSON.parse(localStorage['reading-spine']||'{}')}catch{}
 const tall=b=>94+hash(b.title+b.id)%20,thick=b=>{const r=ratio[b.yid];return r>0?Math.max(9,Math.min(38,Math.round(tall(b)*r*1.3))):Math.max(15,Math.min(28,Math.round(9+(num(b.pages)||220)/32)))};
 let again;
-const learn=(b,r)=>{if(ratio[b.yid]===r)return;ratio[b.yid]=r;try{localStorage['reading-spine']=JSON.stringify(ratio)}catch{}clearTimeout(again);again=setTimeout(()=>{if(VIEW==='shelf'||VIEW==='all')render()},250)};
+const learn=(b,r)=>{if(ratio[b.yid]===r)return;ratio[b.yid]=r;try{localStorage['reading-spine']=JSON.stringify(ratio)}catch{}clearTimeout(again);again=setTimeout(()=>{if(['shelf','all','library'].includes(VIEW))render()},250)};
 function spine(b){
   const s=btn('sp'+(b.fav?' fav':''),null),side=spineUrl(b),face=coverUrl(b),show=(u,c,fn)=>{const m=new Image();m.alt='';m.draggable=false;m.onload=()=>{if(fn?.(m)===false)return m.remove();s.classList.add(c)};m.onerror=()=>m.remove();m.src=u;s.prepend(m)};
   s.style.cssText=`--w:${thick(b)}px;--h:${tall(b)}px;--c:${colorOf(b)}`;s.append(el('span','',b.title));
   const crop=()=>{if(okUrl(face))show(face,'crop')};
   if(side&&ratio[b.yid]!==0)show(side,'real',m=>{const r=m.naturalWidth/m.naturalHeight,ok=r<.5;learn(b,ok?+r.toFixed(3):0);if(!ok)crop();return ok});else crop();
   return s;
+}
+/* 눕힌 책등: 제목이 바로 읽히게 돌려서 쌓는다 */
+function lying(b,W){
+  const k=W*.64/104,T=Math.max(13,Math.round(thick(b)*k*.78)),L=Math.round(tall(b)*k),s=spine(b),n=el('div','lie'+(b.fav?' fav':''),s);
+  s.style.setProperty('--w',T+'px');s.style.setProperty('--h',L+'px');
+  n.style.cssText=`width:${L}px;height:${T}px;--t:${T}px;margin-left:${Math.round((hash(b.id+b.title)%100/100-.5)*W*.1)}px`;open(s,b);return n;
 }
 const byEnd=(a,b)=>(a.end||'').localeCompare(b.end||'')||(a.added||0)-(b.added||0);
 const done=()=>books().filter(b=>b.status==='done').sort(byEnd);
@@ -158,7 +164,7 @@ function drop(i,zone,before){
 }
 
 /* ---- 화면들 ---- */
-let shift=0,turn=0,year=null,view=null,page=0,choosing=false,tab='all',word='';
+let shift=0,turn=0,year=null,view=null,page=0,choosing=false,tab='all',word='',pileYear=null,cards=false;
 const views={
 panel(){
   const Y=String(new Date().getFullYear()),all=books(),now=all.filter(b=>b.status==='now').sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.added||0)-(b.added||0)),read=done().filter(b=>yearOf(b)===Y);
@@ -209,7 +215,17 @@ cal(){
   return el('div','card cal',el('div','head',el('b','',`${y}년 ${m+1}월`),el('small','',`${bs.filter(b=>b.status==='done'&&b.end.slice(0,7)===iso(view).slice(0,7)).length}권 완독`),el('span','gap'),btn('pill',()=>go(0),'오늘'),ib('left','이전 달',()=>go(-1)),ib('right','다음 달',()=>go(1))),
     el('div','dow',...'일월화수목금토'.split('').map(d=>el('span','',d))),box);
 },
+pile(tool){
+  const ys=years();pileYear=ys.includes(pileYear)?pileYear:ys.find(Y=>done().some(b=>yearOf(b)===Y))||ys[0];
+  const Y=pileYear,bs=done().filter(b=>yearOf(b)===Y).reverse(),goal=num(D.years?.[Y]?.goal),k=ys.indexOf(Y),go=n=>{pileYear=ys[k-n];render()};
+  const older=ib('left','이전 해',()=>go(-1)),newer=ib('right','다음 해',()=>go(1));older.disabled=k===ys.length-1;newer.disabled=k===0;
+  const box=el('div','pile scroll');
+  if(bs.length)box.append(el('div','heap',...bs.map(b=>lying(b,Math.min(420,innerWidth-32)))));else box.append(el('div','empty','다 읽은 책이 여기에 쌓여요'));
+  return el('div','card cal pc',el('div','head',el('b','',Y),el('span','gap'),older,newer,tool),
+    el('div','sum',el('span','','total ',el('b','',String(bs.length)),goal?` / ${goal} (${Math.round(bs.length/goal*100)}%)`:'권'),el('span','',bs.reduce((n,b)=>n+num(b.pages),0).toLocaleString()+'p')),box);
+},
 shelf(){
+  if(innerWidth<500)return views.pile();
   const box=el('div','years');
   for(const Y of years()){
     const bs=done().filter(b=>yearOf(b)===Y),info=D.years?.[Y]||{},row=el('div','shelf',...bs.map(b=>{const s=open(spine(b),b);s.dataset.id=b.id;return s}));
@@ -273,12 +289,13 @@ book(){
   document.title=b.title;const p=el('div','page scroll');bookForm(i,p,()=>{flush();render(true)});return p;
 },
 library(){
+  if(!cards)return views.pile(ib('book','표지로 보기',()=>{cards=true;render()}));
   const f=el('input','find');f.type='search';f.placeholder='제목이나 작가 찾기';f.value=word;f.id='find';f.oninput=()=>{word=f.value;fill()};
   const g=el('div','scroll');g.style.cssText='flex:1;min-height:0';
   const fill=()=>{const w=word.trim().toLowerCase(),a=books().filter(b=>(tab==='all'||b.status===tab)&&(!w||(b.title+' '+(b.author||'')).toLowerCase().includes(w))).sort((a,b)=>(b.end||b.start||'').localeCompare(a.end||a.start||'')||(b.added||0)-(a.added||0));
     g.replaceChildren(a.length?el('div','grid',...a.map(b=>{const c=cbtn(b);c.append(el('div','one',b.title),el('div','hearts',b.status==='done'?hearts(b.rating):''));return c})):el('div','empty','책이 없어요'))};
   fill();
-  return el('div','card cal',el('div','head',el('small','',`모두 ${books().length}권`),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab))),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
+  return el('div','card cal',el('div','head',el('small','',`모두 ${books().length}권`),el('span','gap'),ib('plus','책 추가',()=>add(tab==='all'?'now':tab)),ib('book','쌓아 보기',()=>{cards=false;render()},true)),el('div','tabs',...[['all','전체'],...Object.entries(STATUS)].map(([k,t])=>btn('pill'+(tab===k?' on':''),()=>{tab=k;render()},t))),f,el('div','',' '),g);
 }};
 const canon=o=>o&&typeof o==='object'?Object.keys(o).sort().map(k=>[k,canon(o[k])]):o;
 const sig=()=>JSON.stringify(canon([D.books?.[q.get('id')],quotes().filter(x=>x.book===q.get('id'))]));
