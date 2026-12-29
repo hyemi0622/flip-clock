@@ -159,7 +159,6 @@ function drop(i,zone,before){
 
 /* ---- 화면들 ---- */
 let shift=0,turn=0,year=null,view=null,page=0,choosing=false,tab='all',word='';
-const credit=()=>books().some(b=>b.yid)?el('small','credit','도서 정보 제공: 예스24'):null;
 const views={
 panel(){
   const Y=String(new Date().getFullYear()),all=books(),now=all.filter(b=>b.status==='now').sort((a,b)=>(a.start||'').localeCompare(b.start||'')||(a.added||0)-(b.added||0)),read=done().filter(b=>yearOf(b)===Y);
@@ -290,7 +289,6 @@ function render(force){
   if(VIEW==='book')seen=sig();
   const old=document.activeElement?.id==='find'?document.activeElement.selectionStart:null,top=[...app.querySelectorAll('.scroll')].map(s=>s.scrollTop);unpop();
   app.replaceChildren((views[VIEW]||views.panel)());
-  const cr=credit();if(cr&&VIEW!=='quote')app.append(cr);
   app.querySelectorAll('.scroll').forEach((s,i)=>{s.scrollTop=top[i]||0});
   if(old!=null){const f=document.getElementById('find');f?.focus();f?.setSelectionRange(old,old)}
 }
@@ -373,7 +371,7 @@ function add(status){
   const manual=()=>btn('res',()=>save({title:i.value.trim()}),el('div','',`"${i.value.trim()}" 직접 추가하기`,el('small','','표지랑 작가는 책 페이지에서 넣을 수 있어요')));
   const run=async()=>{const w=i.value.trim();if(!w)return i.focus();const t=++n;out.replaceChildren(el('div','empty','찾는 중...'));
     let a=[],bad=false;try{a=await search(w)}catch{bad=true}if(t!==n)return;
-    out.replaceChildren(...a.map(r=>btn('res',()=>save(r),cover(r),el('div','',el('div','one',r.title),el('small','one',[r.author,r.sub].filter(Boolean).join(' · '))))),...(a.length?[]:[el('div','empty',bad?'지금은 책을 찾을 수 없어요':'찾은 책이 없어요')]),manual(),...(a.some(r=>r.yid)?[el('div','empty','도서 정보 제공: 예스24')]:[]))};
+    out.replaceChildren(...a.map(r=>btn('res',()=>save(r),cover(r),el('div','',el('div','one',r.title),el('small','one',[r.author,r.sub].filter(Boolean).join(' · '))))),...(a.length?[]:[el('div','empty',bad?'지금은 책을 찾을 수 없어요':'찾은 책이 없어요')]),manual())};
   enter(i,run);m.append(tabs,el('div','row',i,btn('pill go',run,'찾기')),out);i.className='find';i.style.flex='1';i.style.width='0';i.focus();
 }
 /* 표지에서 어울리는 색 뽑기 */
