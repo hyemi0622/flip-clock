@@ -216,3 +216,5 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 .one #s-trip.solo,.one #s-recap.solo{min-height:calc(100vh - 4px);box-sizing:border-box}
 /* 여행 일정 */
 .scl{display:grid;gap:7px;max-height:210px;overflow:auto;scrollbar-width:none;margin-bottom:9px}.scl::-webkit-scrollbar{display:none}.sc{display:grid;grid-template-columns:116px minmax(0,1fr) 26px;gap:7px;align-items:center}.sc input{margin:0;min-width:0;width:100%;box-sizing:border-box}#sch .tabs{flex-wrap:wrap}.sadj{margin-top:8px}
+#s-trip.solo{position:relative}#s-trip.solo .head{position:absolute;top:8px;right:8px;margin:0;z-index:6;transition:top .15s}#s-trip.solo .trip{padding-right:84px;box-sizing:border-box}
+@media(hover:hover){.emb:hover #s-trip.solo .head{top:35px}}
