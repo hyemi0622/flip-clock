@@ -281,7 +281,7 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 /* 달력: 그날 한 여가를 겹쳐서 */
 .stk{display:grid;place-items:center;width:42px;height:59px;margin-top:4px;flex:none;z-index:1}.day .stk>*{grid-area:1/1;margin:0;transition:transform .2s}.day .stk>.po{width:42px}.day .stk>.cd{width:42px}.day .stk>img{width:54px;height:59px;object-fit:contain;--o:.7px}
 .day .stk>:last-child{z-index:3;transform:scale(.95)}.stk.n1{translate:-6px}.day .stk>:nth-last-child(2){transform:translate(var(--fx,21px),3px) rotate(12deg) scale(.84);z-index:2}.day .stk>:nth-last-child(3){transform:translate(calc(var(--fx,21px)*-1),3px) rotate(-12deg) scale(.84)}
-.stk>.po{box-shadow:0 0 0 2px #fff,0 1px 5px 2px #0000002e}.stk>.cd{box-shadow:0 0 0 1.5px #fff,0 1px 5px 1.5px #0000002e}
+:is(.stk,.day)>.po{box-shadow:0 0 0 2px #fff,0 1px 5px 2px #0000002e}:is(.stk,.day)>.cd{box-shadow:0 0 0 1.5px #fff,0 1px 5px 1.5px #0000002e}
 @media(hover:hover){.day:hover .stk>:nth-last-child(2){transform:translate(calc(var(--fx,21px) + 3px),1px) rotate(15deg) scale(.84)}.day:hover .stk>:nth-last-child(3){transform:translate(calc(var(--fx,21px)*-1 - 3px),1px) rotate(-15deg) scale(.84)}}
 @media(max-width:760px){.stk{--fx:12px;width:36px;height:50px}.day .stk>.po,.day .stk>.cd{width:36px}.day .stk>img{width:44px;height:50px}}
 @media(max-width:380px){.stk{--fx:9px}.stk.n1{translate:-3px}}
@@ -301,3 +301,6 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 /* 고른 칸의 테두리는 안쪽에 그려서, 스크롤 칸이나 위젯 가장자리에서 잘리지 않게 */
 :is(input,textarea,select):focus-visible{outline:2px solid var(--fill);outline-offset:-2px}:is(.row,.line,.li,.trip,.tk,.ph,.vb,.day,.res button,.heap button,.cvl button):focus-visible{outline-offset:-2px}
 dialog{scroll-padding:52px 0 112px}#hid:empty{display:none}.pinfo div{flex-wrap:wrap}
+/* 하루에 하나만 있는 날도 같은 흰 테두리 */
+.day>img{width:auto;height:auto;max-width:50px;max-height:57px;margin:5px 0 2px;border-radius:4px;--o:1.6px;--oc:#fff;filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(var(--o)*-1) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(var(--o)*-1) 0 #fff) drop-shadow(0 1px 2px #00000047)}
+.day>.po{margin-top:5px}@media(max-width:760px){.day>img{max-width:41px;max-height:48px;--o:1.3px}}
