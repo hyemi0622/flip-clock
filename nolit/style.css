@@ -147,3 +147,12 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 .dh,.dc,.dfoot{padding-left:13px;padding-right:13px}dialog .pan>section{grid-template-columns:minmax(0,1fr)}.pan.ps{grid-template-columns:minmax(0,1fr)}.pan.ps>section{grid-area:auto}.slot{grid-area:auto;width:86px;margin:0 auto 12px}}
 @media(min-width:500px) and (max-width:599px){.one .two:has(.day) .card{padding:15px 11px}.one .two:has(.day) .head b{font-size:14.5px}}
 @media(max-width:260px){.solo .sleeve{width:min(158px,86%)}.now{margin:7px 0 7px}.ph{width:calc(34% * var(--s))}.bd{--u:17cqw}}
+/* 노션 안에서는 글자와 버튼을 작게 (손가락으로 누르는 폰은 그대로) */
+@media(hover:hover){.one main{font-size:12.5px}.one main .pill{padding:4px 10px;font-size:11.5px}.one main .ib{width:26px;height:26px}.one main .ib svg{width:13px;height:13px}
+.one .head{min-height:26px;margin-bottom:9px;gap:4px}.one .head b,.one .two>.card .head b{font-size:13.5px}.one .card:not(.bd){padding:14px}.one .dow span,.one .day i{font-size:11px}.one .day b{font-size:10.5px}
+.one main :is(.row,.li,.line,.trip,.nums) small,.one main .line time{font-size:11.5px}.one .dd{font-size:11px;padding:0 7px}.one .trip b{font-size:14.5px}.one .nums b{font-size:16px}.one .memo{padding:9px 12px}
+.one main input:not([type=file]){font-size:12.5px;padding:6px 10px;border-radius:9px}.one .addt{margin-top:10px}.one .addt .tabs{margin-bottom:7px}.one main .tabs,.one .bar2{gap:5px}
+.one .now b{font-size:13px}.one .now small{font-size:11.5px}.one .discs small,.one .pg small{font-size:10.5px}.one .pg{min-height:26px}
+.one .plus{width:32px;height:32px}.one .plus svg{width:15px}.one .szs button{width:26px;height:26px}.one .szs svg{width:12px}.one .pinfo{padding:10px 12px;font-size:12px;width:min(200px,calc(100% - 16px))}.one .pinfo b{font-size:13px}.one .tipb{font-size:10.5px}
+.one #s-tickets h3{font-size:12px}.one .tk small{font-size:11px}.one .sh .in>b{font-size:15px}.one .sh .in p b{font-size:12.5px}.one .sh .no b{font-size:14px}.one .wy b{font-size:19px}.one .wy strong{font-size:12.5px}.one .wy>span{font-size:11px}.one .ri .no b{font-size:12.5px}.one .mv .no{font-size:11.5px}.one .mv .no>b{font-size:13px}.one .src{font-size:10.5px}}
+@media(hover:hover) and (max-width:340px){.one .addt .pill{padding:3px 7px;font-size:11px}.one .addt .pill[class*=" p"]::before{width:7px;height:7px}}
