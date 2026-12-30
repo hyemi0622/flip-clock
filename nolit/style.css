@@ -235,7 +235,7 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 .cd:not(.off)::before{background:
 radial-gradient(circle closest-side,#0000 0 97%,#ffffffd9 98% 99%,#0000002e 100%),
 repeating-radial-gradient(circle closest-side,#ffffff12 0 .7%,#00000009 .9% 1.6%),
-conic-gradient(from 18deg,#fff0 0 3%,#ff9fc859 7%,#ffd98a66 10%,#fffffff2 13.5%,#b9ffd866 17%,#8fd4ff73 20%,#c3a5ff59 23%,#fff0 29% 40%,#ffffff40 44%,#fff0 48% 53%,#a5c8ff59 57%,#a6ffe466 60%,#ffffffe0 63.5%,#ffe79a66 67%,#ffa6c973 70%,#c7a8ff4d 73%,#fff0 79% 90%,#ffffff40 94%,#fff0 98%),
+conic-gradient(from 18deg,#fff0 0 4%,#ffb8d63d 8%,#ffe6b03d 11%,#ffffffa6 14%,#c2f3da3d 17%,#b0daff42 20%,#fff0 28% 53%,#bdd4ff3a 58%,#ffffff8f 63.5%,#ffeab53a 67%,#ffc2d73a 70%,#fff0 78%),
 radial-gradient(circle at 30% 22%,#ffffff80,#fff0 46%);
 box-shadow:inset 0 0 0 .5px #0000001f,inset 0 -1.5cqw 3cqw #00000017,inset 0 1.2cqw 2cqw #ffffff8c}
 .cd:not(.off) i{width:32cqw;height:32cqw;background:
@@ -243,7 +243,12 @@ radial-gradient(circle closest-side,var(--slot,#e4e5e9) 0 40%,#0000003d 41% 42.5
 radial-gradient(circle closest-side,#0000 0 64%,#00000024 65% 66.5%,#ffffffd9 67.5% 69%,#0000 70% 94%,#0000001f 96%,#ffffffb3 98%),
 conic-gradient(from 18deg,#f4f5f8eb,#ffffff 13%,#dfe6f2eb 22%,#f6f7faeb 40%,#e9e6f3eb 55%,#ffffff 63%,#e3e8eeeb 74%,#f4f5f8eb);
 box-shadow:0 .6cqw 1.6cqw #0000002e}
-.sleeve{--slot:light-dark(#d9dade,#26272a);position:relative;background:linear-gradient(155deg,light-dark(#fff,#4a4c51) 8%,light-dark(#f1f1f3,#393b3f) 40%,light-dark(#cfd0d5,#232427));box-shadow:inset 0 0 0 .5px light-dark(#0000001f,#ffffff1f),inset 0 1.5px 1px light-dark(#fff,#ffffff2b),inset 0 -2px 3px #00000014}
-.sleeve::before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(155deg,light-dark(#c9cace,#1f2022),light-dark(#fbfbfc,#45474b));box-shadow:inset 0 1px 3px #00000026}
-.sleeve .cd{box-shadow:0 2px 5px #0000002b,0 5px 10px #0000001a}
+.sleeve{--slot:light-dark(#d9dade,#26272a);position:relative;background:linear-gradient(155deg,light-dark(#fff,#3a3c40) 20%,light-dark(#ececee,#2c2e31));box-shadow:inset 0 0 0 .5px light-dark(#0000001f,#ffffff1f),inset 0 1px 0 light-dark(#fff,#ffffff14)}
+.sleeve::before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(155deg,light-dark(#e6e6e9,#26272a),light-dark(#fcfcfd,#34363a))}
+.sleeve .cd{box-shadow:0 1px 4px #0000001a}
 @media(hover:none){.one main #s-board:not(:has(.nov)) .ib.cp svg{stroke-width:1.5}}
+/* 티켓: 한 단계 작게 */
+.rail{gap:10px}.rail>.sh{width:min(330px,88vw);grid-template-columns:80px minmax(0,1fr) 66px}.rail>.sh .po{min-height:112px}.one .rail>.sh .in{padding:10px 12px}.one .rail>.sh .in>b{font-size:11.5px;line-height:1.35}.one .rail>.sh .in p{font-size:10px;line-height:1.5;padding-top:5px}.one .rail>.sh .in p b{font-size:10px}.one .rail>.tk small{font-size:9.5px}.one .rail>.sh .no{padding:8px 6px}.one .rail>.sh .no b{font-size:11px}.one .rail>.sh .sr{font-size:9px}
+.rail>.bp{width:184px}.rail>.bp .in{padding:10px 13px 9px}.one .rail>.bp .hd b{font-size:11px}.rail>.bp .ab{margin:4px 0 7px;padding-bottom:7px}.one .rail>.bp .ab b{font-size:16.5px}.rail>.bp .g3{gap:5px 7px}.one .rail>.bp .g3 b{font-size:10px}.rail>.bp .no{padding:8px 18px 9px}.rail>.bp .bc{height:26px}
+.rail>.mv{width:108px}.one .rail>.mv .no{padding:7px 9px 8px;font-size:9.5px;line-height:1.45}.one .rail>.mv .no>b{font-size:10.5px}
+.rail>.addtk{flex:none;width:56px}.r-travel>.addtk{width:184px}.r-movie>.addtk{width:108px}
