@@ -210,8 +210,8 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 /* 달력에 넣을 사진 고르기 */
 .cvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cvl button{width:50px;height:50px;border-radius:10px;background:var(--in);padding:4px}.cvl button.on{box-shadow:0 0 0 1.5px var(--fill)}.cvl img{width:100%;height:100%;object-fit:contain}
 /* 풍경 사진 판 */
-#s-board{position:relative;height:calc(100vh - 4px);overflow:hidden;border-radius:14px}.vb{position:absolute;inset:0;width:100%;border-radius:14px;overflow:hidden;background:light-dark(#f7f7f8,#2a2b2d);touch-action:pan-y;cursor:pointer}.vb.no{color:var(--sub);font-size:11px}.vp{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:light-dark(#efeff1,#303235)}.vp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}.vp.fly{transition:transform .38s cubic-bezier(.45,.05,.6,1),opacity .38s;transform:translateX(var(--x)) rotate(var(--r))!important;opacity:.4}
-.one main #s-board .ib.cp{color:#fff;filter:drop-shadow(0 0 2px #0009)}.one main #s-board:has(.no) .ib.cp{color:var(--sub);filter:none}.vl{margin-top:10px}.vl img{object-fit:cover;padding:0}
+#s-board{position:relative;height:calc(100vh - 4px);overflow:hidden;border-radius:14px}.vb{position:absolute;inset:0;width:100%;border-radius:14px;overflow:hidden;background:light-dark(#f7f7f8,#2a2b2d);touch-action:pan-y;cursor:pointer}.vb.nov{color:var(--sub);font-size:11px;text-align:center}.vp{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:light-dark(#efeff1,#303235)}.vp img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}.vp.fly{transition:transform .38s cubic-bezier(.45,.05,.6,1),opacity .38s;transform:translateX(var(--x)) rotate(var(--r))!important;opacity:.4}
+.one main #s-board .ib.cp{color:#fff;filter:drop-shadow(0 0 2px #0009)}.one main #s-board:has(.nov) .ib.cp{color:var(--sub);filter:none}.vl{margin-top:10px}.vl img{object-fit:cover;padding:0}
 /* 여행과 recap: 따로 쓰는 위젯 */
 .one #s-trip.solo,.one #s-recap.solo{min-height:calc(100vh - 4px);box-sizing:border-box}
 /* 여행 일정 */
