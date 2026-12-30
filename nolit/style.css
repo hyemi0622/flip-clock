@@ -319,3 +319,5 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 .ladd>div{display:flex;gap:14px}.ladd:hover div{color:var(--sub)}.ladd div button{color:inherit;font-size:inherit;padding:4px 0}.ladd div button:hover{color:var(--title)}
 /* 달력에 붙는 포스터·CD·누끼의 흰 테두리는 얇게 */
 :is(.stk,.day)>.po{box-shadow:0 0 0 1px #fff,0 1px 4px 1px #0000002e}:is(.stk,.day)>.cd{box-shadow:0 0 0 .8px #fff,0 1px 4px .8px #0000002e}:is(.day,.day .stk)>img{--o:.8px}
+/* 티켓 바탕: 다른 칸과 같은 아주 옅은 회색 */
+.tk{background:light-dark(#fafafb,#2b2c2e)}
