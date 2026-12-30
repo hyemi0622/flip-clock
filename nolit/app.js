@@ -45,7 +45,9 @@ const seer=new IntersectionObserver(L=>L.forEach(async o=>{if(!o.isIntersecting)
 const small={},jobs=[];let running=0;
 const pump=()=>{while(running<2&&jobs.length){running++;jobs.shift()().finally(()=>{running--;pump()})}};
 const shrink=u=>small[u]??=new Promise(ok=>{jobs.push(async()=>{try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,340/i.naturalWidth),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);small[u]=c;ok(c)}catch{delete small[u];ok(null)}});pump()});
-const paint=(n,c)=>{if(c){n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0)}};
+/* 보이는 크기에 맞춰 절반씩 줄여 그린다. 한 번에 줄이면 작은 포스터와 CD가 깨져 보인다 */
+const paint=(n,c)=>{if(!c)return;const k=Math.min(1,Math.max(n.clientWidth/c.width,n.clientHeight/c.height)*Math.max(2,devicePixelRatio||1))||1,W=Math.max(1,Math.round(c.width*k)),H=Math.max(1,Math.round(c.height*k));let s=c;while(s.width>W*2){const h=document.createElement('canvas');h.width=s.width>>1;h.height=Math.max(1,s.height>>1);const g=h.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,h.width,h.height);s=h}n.width=W;n.height=H;const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,W,H)};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-po]').forEach(n=>{const c=small[n.dataset.po];if(c instanceof HTMLCanvasElement)paint(n,c)}),200)});
 const eye=new IntersectionObserver(L=>L.forEach(async o=>{if(!o.isIntersecting)return;eye.unobserve(o.target);paint(o.target,await shrink(o.target.dataset.po))}));
 const fill=root=>{root.querySelectorAll('img[data-ph]:not([src])').forEach(n=>seer.observe(n));root.querySelectorAll('canvas[data-po]').forEach(n=>{const c=small[n.dataset.po];c instanceof HTMLCanvasElement?paint(n,c):eye.observe(n)})};
 const img=(id,alt='')=>`<img data-ph="${esc(id)}" alt="${esc(alt)}">`;
