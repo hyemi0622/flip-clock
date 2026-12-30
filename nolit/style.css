@@ -93,3 +93,4 @@ html{overflow-x:clip}
 /* 노션 틀 하나에 화면 하나일 때는 카드가 틀 높이를 채운다 */
 .one main{min-height:100vh;box-sizing:border-box;padding-bottom:2px;display:grid}.one main>.two{margin:0}
 @media(max-width:760px){.bar2{gap:5px}.bar2 .pill{padding-left:10px;padding-right:10px}}
+#pop:not(.on){visibility:hidden}
