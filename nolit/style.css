@@ -218,3 +218,8 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 .scl{display:grid;gap:7px;max-height:210px;overflow:auto;scrollbar-width:none;margin-bottom:9px}.scl::-webkit-scrollbar{display:none}.sc{display:grid;grid-template-columns:116px minmax(0,1fr) 26px;gap:7px;align-items:center}.sc input{margin:0;min-width:0;width:100%;box-sizing:border-box}#sch .tabs{flex-wrap:wrap}.sadj{margin-top:8px}
 #s-trip.solo{position:relative}#s-trip.solo .head{position:absolute;top:8px;right:8px;margin:0;z-index:6;transition:top .15s}#s-trip.solo .trip{padding-right:84px;box-sizing:border-box}
 @media(hover:hover){.emb:hover #s-trip.solo .head{top:35px}}
+/* 노래: 그림자 없이, 마지막 칸은 넣기 */
+.sleeve{box-shadow:inset 0 0 0 .5px light-dark(#0000000f,#ffffff14)}.sadd span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px light-dark(#dcdde0,#4c4e53);color:var(--sub)}.sadd svg{width:34%;height:34%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.sadd:hover span{color:var(--title)}
+/* recap: 배경 없이 영수증만 */
+#s-recap.solo{background:none;box-shadow:none;border:0;padding:4px 2px}
+.discs .sadd{align-self:start}
