@@ -204,5 +204,5 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 #s-today,#s-wish,#s-books,#s-song{position:relative}:is(#s-today,#s-wish,#s-books,#s-song) .cp,.one main .plus{position:absolute;top:10px;right:10px;bottom:auto;z-index:6}.one main .plus{z-index:44}
 #s-song .cp{top:6px;right:6px}.one main #s-song .ib.cp{width:22px;height:22px}
 @media(hover:hover) and (min-width:100px){.one :is(#s-today,#s-wish,#s-books) .cp,.one main .plus{right:40px}.one #s-song .cp{right:38px}}
-#s-today .head{padding-right:66px}#s-today .head b{min-width:0;white-space:nowrap;margin-right:0!important}
-#s-today{container-type:inline-size}@container (max-width:158px){#s-today .wd{display:none}}
+/* 달력은 넓어서 노션 메뉴가 길게 뜬다. 메뉴 아래에 둔다 */
+#s-today .head b{white-space:nowrap;margin-right:0!important}@media(hover:hover){.one #s-today .cp{top:38px;right:10px}#s-today .head+*{padding-right:36px}}@media(hover:none){#s-today .head{padding-right:34px}}
