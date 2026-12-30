@@ -99,3 +99,4 @@ html{overflow-x:clip}
 .po canvas{width:100%;height:100%;object-fit:cover}
 /* 노션은 틀 오른쪽 위에 자기 메뉴를 띄운다. 가려지지 않게 버튼을 왼쪽에 모은다 */
 @media(hover:hover) and (min-width:761px){.one .bar2 .go{margin-left:0}.one .two>.card:last-child .head b{flex:none;margin-right:8px}}
+.pk .ib{width:24px}.pk .ck{gap:9px}
