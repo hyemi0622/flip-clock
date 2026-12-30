@@ -339,3 +339,5 @@ dialog::backdrop{opacity:0;transition:opacity .16s,overlay .16s allow-discrete,d
 @starting-style{dialog[open]::backdrop{opacity:0}}
 }
 dialog:not([open]){pointer-events:none}
+/* 날짜 칸 목록: 기록 사이를 얇은 선으로 나눈다 */
+#s-today .row{position:relative;padding-top:8px;padding-bottom:8px}#s-today .row+.row{margin-top:1px}#s-today .row+.row::before{content:"";position:absolute;left:3px;right:3px;top:-1px;height:1px;background:light-dark(#e3e4e7,#3c3e41)}
