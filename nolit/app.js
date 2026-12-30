@@ -76,7 +76,7 @@ function bubbles(max=99){const box=$('bub');if(!box)return;const all=[...box.que
   for(let i=0;i<P.length;i++){const a=P[i];for(let k=0;k<48;k++){const t=k/48*Math.PI*2,x=a.x+Math.cos(t)*(a.r+r),y=a.y+Math.sin(t)*(a.r+r),v=Math.hypot(x/sq,y);if((!best||v<best.v)&&ok(x,y))best={x,y,v}}}P.push({...best,r})});
  const x0=Math.min(...P.map(p=>p.x-p.r)),x1=Math.max(...P.map(p=>p.x+p.r)),y0=Math.min(...P.map(p=>p.y-p.r)),y1=Math.max(...P.map(p=>p.y+p.r)),k=Math.min(W/(x1-x0),H/(y1-y0),86);
  if(N.length>4&&Math.min(...P.map(p=>p.r-g))*k<25)return bubbles(N.length-1);all.slice(max).forEach(n=>n.style.cssText='display:none');
- N.forEach((n,i)=>{const p=P[i],d=(p.r-g)*k*2;n.style.cssText=`left:${W/2+(p.x-(x0+x1)/2)*k}px;top:${H/2+(p.y-(y0+y1)/2)*k}px;width:${d}px;height:${d}px;font-size:${Math.max(11,Math.min(18,d*.15))}px`})}
+ N.forEach((n,i)=>{const p=P[i],d=(p.r-g)*k*2;n.style.cssText=`left:${W/2+(p.x-(x0+x1)/2)*k}px;top:${H/2+(p.y-(y0+y1)/2)*k}px;width:${d}px;height:${d}px;font-size:${Math.max(10.5,Math.min(15,d*.13))}px`})}
 let chosen=false,y=+iso().slice(0,4),mo=+iso().slice(5,7),sel=iso(),flt='all',trip='',td=0,yr=false;
 const key=()=>`${y}-${pad(mo)}`,uq=l=>[...new Set(l.filter(Boolean).flatMap(v=>v.split(', ')))].join(', ');
 const S={
