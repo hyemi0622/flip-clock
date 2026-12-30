@@ -267,3 +267,5 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 .ph img,.day>img,.row>img{--o:1px;--oc:light-dark(#b4b6bc,#fff);filter:drop-shadow(var(--o) 0 0 var(--oc)) drop-shadow(calc(var(--o)*-1) 0 0 var(--oc)) drop-shadow(0 var(--o) 0 var(--oc)) drop-shadow(0 calc(var(--o)*-1) 0 var(--oc))}.day>img{--o:.7px}.row>img{--o:.5px}
 /* 노래: 두 줄이 늘 같은 자리에 오게 */
 #s-song.solo .sleeve{width:min(210px,97%,calc(100vh - 209px))}#s-song.solo .now{margin:5px 0 4px}#s-song.solo .discs{align-content:start}#s-song.solo .discs:has(+.pg small){min-height:118px}#s-song.solo .pg{min-height:22px;height:22px;margin-top:3px}
+/* recap: 좁은 칸 */
+@media(max-width:210px){#s-recap .pw{width:94%}#s-recap .paper{padding:15px 9px 18px;font-size:9px}#s-recap .paper h4{font-size:12.5px}#s-recap .rl{gap:4px;white-space:nowrap}#s-recap .rl.tt{font-size:10px}#s-recap .rl.hd{font-size:8.5px}#s-recap .paper>small{font-size:8px}#s-recap .head{gap:3px}#s-recap .head .pill{padding-left:7px;padding-right:7px}#s-recap .head .ib{width:18px}#s-recap .head b{margin-right:3px}}
