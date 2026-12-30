@@ -15,7 +15,7 @@ h2 span{flex:1}
 .ib{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--sub)}.ib:hover{background:var(--in)}.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pill{border-radius:99px;background:var(--in);padding:6px 14px;font-size:13px;white-space:nowrap}.pill.on,.pill.go{background:var(--fill);color:var(--on)}
 /* 포스터 */
-.po{display:flex;aspect-ratio:5/7;width:100%;border-radius:6px;overflow:hidden;background:var(--k);color:#fff;container-type:inline-size;flex:none;box-shadow:inset 0 0 0 1px #0000000f}.po span{margin:auto 9cqw 9cqw;font-size:17cqw;line-height:1.18;font-weight:700;letter-spacing:-.03em;text-align:left;word-break:keep-all}.po.v span{margin-top:9cqw;margin-bottom:auto}.po img{width:100%;height:100%;object-fit:cover}
+.po{display:flex;aspect-ratio:5/7;width:100%;border-radius:6px;overflow:hidden;background:var(--k);color:#fff;container-type:inline-size;flex:none;box-shadow:inset 0 0 0 1px #0000000f}.po span{margin:auto 9cqw 9cqw;font-size:17cqw;line-height:1.18;font-weight:700;letter-spacing:-.03em;text-align:left;word-break:keep-all}.po.v span{margin-top:9cqw;margin-bottom:auto}.po :is(img,canvas){width:100%;height:100%;object-fit:cover}
 /* 달력 */
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.dow span{text-align:center;font-size:12px;color:var(--sub);padding-bottom:6px}
 .day{height:112px;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:6px;border-radius:12px}
@@ -82,7 +82,7 @@ img[data-ph]:not([src]){visibility:hidden}.wait{color:var(--sub);text-align:cent
 @media(max-width:380px){.day .tag{width:34px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 진짜 포스터 */
-.po{position:relative}.po img{position:absolute;inset:0}.cl{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.sh .in>b,.mv .no>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.po{position:relative}.po :is(img,canvas){position:absolute;inset:0}.cl{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.sh .in>b,.mv .no>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 button.trip{display:block;width:100%}button.line{width:100%;border-radius:12px}button.line:hover{background:var(--in)}.line .tag,.row .tag{overflow:hidden;white-space:nowrap}
 .top{margin-bottom:18px}.res{max-height:236px;overflow:auto;scrollbar-width:none;margin:0 0 14px}.res:empty{display:none}.res.w{margin:0}.pan>section>.res{margin:0}
 .pi p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.pi dd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -96,3 +96,4 @@ html{overflow-x:clip}
 #pop:not(.on){visibility:hidden}
 .one #s-photos{display:flex;flex-direction:column}.one #s-photos>.card{flex:1}
 .po span{overflow-wrap:anywhere}
+.po canvas{width:100%;height:100%;object-fit:cover}
