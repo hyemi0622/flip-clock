@@ -390,3 +390,14 @@ dialog #tx{scrollbar-width:none;width:100%;height:78px;resize:none;border:0;marg
 /* recap: 누르면 쓴 돈을 적는다 */
 .pw{cursor:pointer;transition:transform .2s}.pw:hover{transform:translateY(2px)}.pw:focus-visible{outline:2px solid var(--fill);outline-offset:2px}.rl.xt span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cl:not(:empty){margin-top:14px}#cl .li small{display:block}
 #cl .ib{opacity:1}
+/* 씨디플레이어: 원래 모양을 비디오플레이어와 같은 재질로 */
+.sleeve,.solo .sleeve,#s-song.solo .sleeve{aspect-ratio:842/836;padding:0!important;border-radius:12%!important;background:none;box-shadow:none}
+.sleeve::before,#s-song.solo .sleeve::before{inset:auto 9% -1.5%;height:6%;border-radius:50%;background:#0000002b;filter:blur(7px);box-shadow:none}
+.sleeve .cdb{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sleeve .cd{position:absolute;left:8.6%;top:8.35%;width:82.8%;box-shadow:0 1px 2px #0000002e,0 3px 7px #0000001f}.sleeve .cd i{display:none}
+.sleeve .cdh{position:absolute;left:44.06%;top:44.14%;width:11.88%;height:auto;filter:drop-shadow(0 1px 1.5px #00000040);pointer-events:none}
+/* 바인더: 비닐 투명 표지 */
+.cv{background:none;box-shadow:none;border-radius:0;box-sizing:border-box;border:14px solid #0000;border-image:url(vinyl.webp) 18 fill/14px/0 stretch;filter:drop-shadow(0 1px 2px #0000001a)}.cv::after{display:none}
+@media(prefers-color-scheme:dark){.cv{filter:brightness(.32)}}
+/* 콜렉션: 칸 높이에 맞춰 다 보이게 */
+.emb.one .bd{min-height:0}
