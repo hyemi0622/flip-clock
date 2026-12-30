@@ -1,5 +1,5 @@
 /* 한 번 받은 포스터와 사진은 이 기기에 저장해두고 다음부터 바로 보여준다. 화면 파일과 기록은 건드리지 않는다 */
-const BOX='nolit-img',MAX=300,busy=new Map();
+const BOX='nolit-img',MAX=800,busy=new Map();
 const HOST=/^https:\/\/((www\.)?kopis\.or\.kr\/|(upload|thumb)\.wikimedia\.org\/|is\d-ssl\.mzstatic\.com\/|image\.yes24\.com\/)/,OWN=/^https:\/\/[\w.-]+\.firebaseio\.com\/nolit\/[^/]+\/ph\/\w+\/s\.json$/;
 addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
