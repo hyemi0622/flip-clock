@@ -325,3 +325,8 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 @media(hover:none){.one main #s-board .ib.cp{top:calc(var(--ft,0px) + 6px)}}
 /* 사진 올릴 때: 컬렉션에도 넣기 */
 .ck[data-a=incol],.ck[data-a=incol].on{color:var(--ink);text-decoration:none;font-size:13px;gap:9px;padding:4px 0;width:auto;justify-self:start}
+/* 달력 스티커를 조금 작게, 옆 날짜 칸은 살짝 진하게 */
+.day .po,.day .stk>.po,.day .cd,.day .stk>.cd{width:35px}.stk{width:35px;height:49px;--fx:17px}.day .stk>img{max-width:40px;max-height:47px}.day>img{max-width:42px;max-height:48px}
+@media(max-width:760px){.day .po,.day .stk>.po,.day .cd,.day .stk>.cd{width:30px}.stk{width:30px;height:42px;--fx:10px}.day .stk>img{max-width:33px;max-height:40px}.day>img{max-width:35px;max-height:41px}}
+@media(max-width:380px){.stk{--fx:8px}}
+.two:has(.day)>#s-today{background:light-dark(#f6f6f7,#292a2c)}.two:has(.day)>#s-today .memo{background:light-dark(#edeef0,#353639)}
