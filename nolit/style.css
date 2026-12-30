@@ -341,3 +341,7 @@ dialog::backdrop{opacity:0;transition:opacity .16s,overlay .16s allow-discrete,d
 dialog:not([open]){pointer-events:none}
 /* 날짜 칸 목록: 기록 사이를 얇은 선으로 나눈다 */
 #s-today .row{position:relative;padding-top:8px;padding-bottom:8px}#s-today .row+.row{margin-top:1px}#s-today .row+.row::before{content:"";position:absolute;left:3px;right:3px;top:-1px;height:1px;background:light-dark(#e3e4e7,#3c3e41)}
+/* 책 끌어서 옮기기 */
+.bkf{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.bkf img{-webkit-user-drag:none}.bkf.gone{opacity:0}.bkf.fly2{position:fixed;z-index:60;margin:0;pointer-events:none;transition:none;scale:1.05;box-shadow:0 1px 2px #0003,0 12px 22px #00000038}.hold,.hold *{cursor:grabbing!important}
+/* 티켓: 점선으로 떼는 끝자락만 옅은 회색, 나머지는 흰색 */
+.tk{background:light-dark(#fff,#2b2c2e)}.tk>.no{background:light-dark(#fafafb,#323336);border-radius:0 0 8.5px 8.5px}.sh>.no{border-radius:0 8.5px 8.5px 0}
