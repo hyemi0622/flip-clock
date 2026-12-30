@@ -321,3 +321,5 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 :is(.stk,.day)>.po{box-shadow:0 0 0 1px #fff,0 1px 4px 1px #0000002e}:is(.stk,.day)>.cd{box-shadow:0 0 0 .8px #fff,0 1px 4px .8px #0000002e}:is(.day,.day .stk)>img{--o:.8px}
 /* 티켓 바탕: 다른 칸과 같은 아주 옅은 회색 */
 .tk{background:light-dark(#fafafb,#2b2c2e)}
+/* 대표사진 폴더: 오른쪽 위가 한 단 낮아서 넣기 버튼도 그만큼 내린다 */
+@media(hover:none){.one main #s-board .ib.cp{top:calc(var(--ft,0px) + 6px)}}
