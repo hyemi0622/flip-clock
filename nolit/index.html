@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>놀잇장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+</head>
+<body>
+<main id="app"></main><div id="pop"></div><dialog id="dlg" tabindex="-1"></dialog><div id="toast" role="status"></div>
+<script type="module">
+/* 브라우저가 예전 화면을 저장해둬도 늘 최신 버전으로 연다. 고칠 때마다 version.txt 숫자를 올린다 */
+const latest=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(3000)}),t=(await r.text()).trim();return r.ok&&/^\d+$/.test(t)?t:''}catch{return ''}};
+const v=await latest()||'1',css=document.createElement('link');css.rel='stylesheet';css.href='style.css?'+v;
+await new Promise(ok=>{css.onload=css.onerror=ok;document.head.append(css)});
+await import('./app.js?'+v);
+let last=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();const n=await latest();if(n&&n!==v&&!document.querySelector('dialog[open]'))location.reload()});
+</script>
+</body>
+</html>
