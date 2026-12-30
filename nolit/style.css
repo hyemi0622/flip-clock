@@ -199,3 +199,10 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 #s-books.solo{padding:4px 2px 2px}
 @media(prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 #s-wish .head .ib{margin-left:auto}@media(max-width:430px){.addtk{position:static}}
+/* 넣기 버튼: 어디서나 오른쪽 위 동그라미. 마우스를 올리면 노션 메뉴가 끝 32px을 가려서 그 왼쪽에 둔다 */
+.one main .ib.cp,.one main .plus,.ib.cp{width:26px;height:26px;border-radius:50%;background:var(--raise);border:1px solid var(--line);box-shadow:0 1px 4px #0000000f;color:var(--title);flex:none}.one main .ib.cp svg,.one main .plus svg{width:12px;height:12px;stroke-width:1.5}.one main .plus svg{width:15px;height:15px}.ib.cp:hover{background:var(--in)}
+#s-today,#s-wish,#s-books,#s-song{position:relative}:is(#s-today,#s-wish,#s-books,#s-song) .cp,.one main .plus{position:absolute;top:10px;right:10px;bottom:auto;z-index:6}.one main .plus{z-index:44}
+#s-song .cp{top:6px;right:6px}.one main #s-song .ib.cp{width:22px;height:22px}
+@media(hover:hover) and (min-width:100px){.one :is(#s-today,#s-wish,#s-books) .cp,.one main .plus{right:40px}.one #s-song .cp{right:38px}}
+#s-today .head{padding-right:66px}#s-today .head b{min-width:0;white-space:nowrap;margin-right:0!important}
+#s-today{container-type:inline-size}@container (max-width:158px){#s-today .wd{display:none}}
