@@ -330,3 +330,12 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 @media(max-width:760px){.day .po,.day .stk>.po,.day .cd,.day .stk>.cd{width:30px}.stk{width:30px;height:42px;--fx:10px}.day .stk>img{max-width:33px;max-height:40px}.day>img{max-width:35px;max-height:41px}}
 @media(max-width:380px){.stk{--fx:8px}}
 .two:has(.day)>#s-today{background:light-dark(#f6f6f7,#292a2c)}.two:has(.day)>#s-today .memo{background:light-dark(#edeef0,#353639)}
+/* 창이 살짝 떠오르며 나타나고, 닫을 때는 짧게 사라진다 */
+@media(prefers-reduced-motion:no-preference){
+dialog{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .14s ease-in,transform .14s ease-in,overlay .14s allow-discrete,display .14s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition:opacity .2s ease-out,transform .3s cubic-bezier(.2,.9,.3,1),overlay .3s allow-discrete,display .3s allow-discrete}
+@starting-style{dialog[open]{opacity:0;transform:translateY(18px) scale(.96)}}
+dialog::backdrop{opacity:0;transition:opacity .16s,overlay .16s allow-discrete,display .16s allow-discrete}dialog[open]::backdrop{opacity:1;transition-duration:.24s}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+}
+dialog:not([open]){pointer-events:none}
