@@ -12,5 +12,20 @@ fanto      Fantômas (1913), Gaumont, 퍼블릭 도메인
 fanto2     Juve contre Fantômas (1913), Gaumont, 퍼블릭 도메인
 mystery    Les Mystères de New-York (1915), Charles Tichon, 퍼블릭 도메인
 
+film-kid       The Kid (1921) 포스터, 퍼블릭 도메인
+film-sherlock  Sherlock Jr. (1924) 포스터, 퍼블릭 도메인
+show-hamlet    Hamlet (1899), Alphonse Mucha, 퍼블릭 도메인
+show-chat      Tournée du Chat Noir (1896), Théophile Steinlen, 퍼블릭 도메인
+show-loie      Folies-Bergère: La Loïe Fuller (1893), Jules Chéret, 퍼블릭 도메인
+wish-*         May Belfort, May Milton, Nuit blanche, Henri de Toulouse-Lautrec, Cleveland Museum of Art, CC0
+book-*         Standard Ebooks 표지, CC0, https://standardebooks.org
+song-moon      Point Judith, Rhode Island, Martin Johnson Heade, Cleveland Museum of Art, CC0
+song-redon     Vase of Flowers, Odilon Redon, Cleveland Museum of Art, CC0
+song-night     Nocturne, James McNeill Whistler, Cleveland Museum of Art, CC0
+song-degas     Two Dancers in the Wings, Edgar Degas, Cleveland Museum of Art, CC0
+song-snow      Evening Snow at Kambara, Utagawa Hiroshige, Cleveland Museum of Art, CC0
+song-monet     Water Lilies (Agapanthus), Claude Monet, Cleveland Museum of Art, CC0
+song-sky       A Winter Sky, George Inness, Cleveland Museum of Art, CC0
+
 CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
 CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
