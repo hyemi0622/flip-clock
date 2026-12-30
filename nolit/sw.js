@@ -1,6 +1,6 @@
 /* 한 번 받은 포스터와 사진은 이 기기에 저장해두고 다음부터 바로 보여준다. 화면 파일과 기록은 건드리지 않는다 */
 const BOX='nolit-img',MAX=800,busy=new Map();
-const HOST=/^https:\/\/((www\.)?kopis\.or\.kr\/|(upload|thumb)\.wikimedia\.org\/|is\d-ssl\.mzstatic\.com\/|image\.yes24\.com\/|s4\.anilist\.co\/)/,OWN=/^https:\/\/[\w.-]+\.firebaseio\.com\/nolit\/[^/]+\/ph\/\w+\/s\.json$/;
+const HOST=/^https:\/\/((www\.)?kopis\.or\.kr\/|(upload|thumb)\.wikimedia\.org\/|is\d-ssl\.mzstatic\.com\/|image\.yes24\.com\/|s4\.anilist\.co\/|hyemi0622\.github\.io\/flip-clock\/nolit\/ex\/)/,OWN=/^https:\/\/[\w.-]+\.firebaseio\.com\/nolit\/[^/]+\/ph\/\w+\/s\.json$/;
 addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 async function keep(url,res){try{if(OWN.test(url)&&(!res.ok||await res.clone().text()==='null')||!res.ok&&res.type!=='opaque')return;const c=await caches.open(BOX);await c.put(url,res.clone());const k=await c.keys();for(const r of k.slice(0,Math.max(0,k.length-MAX)))await c.delete(r)}catch{}}
