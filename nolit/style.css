@@ -138,3 +138,5 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 /* 따로 넣는 위젯: 배경 없이 */
 #s-todo,#s-song{background:none;padding:4px 2px}.solo .head b{flex:none;margin-right:10px}.one main>.solo{min-width:0}
 .head.r{justify-content:flex-end;min-height:28px;margin-bottom:4px}.addt .lst{margin-left:auto}#s-todo .bub{margin-top:2px}.pg{min-height:32px}
+/* 티켓 칸이 절반 폭일 때: 한 화면에 다 들어가게 */
+@media(min-width:430px) and (max-width:760px){.tks.m{grid-template-columns:repeat(3,minmax(0,138px))}.sh .po{min-height:134px}.sh .in{padding:11px 15px}.sh .in p{padding-top:6px;line-height:1.5}.ri .in{padding-block:11px 12px}.ri .no{padding-block:9px 10px}.mv .no{padding:9px 11px 10px;font-size:12px}.mv .no>b{font-size:14px}#s-tickets h3{margin:11px 0 7px}#s-tickets .bar2{margin-bottom:8px}#s-tickets .src{margin-top:8px;font-size:11px}}
