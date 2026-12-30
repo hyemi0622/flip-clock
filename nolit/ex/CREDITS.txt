@@ -1,0 +1,16 @@
+예시 표지 출처 (모두 상업적으로 쓸 수 있는 라이선스이며, 크기를 줄이거나 잘랐습니다)
+
+pepper1~4  Pepper&Carrot 단행본 표지, David Revoy, CC BY 4.0, https://www.peppercarrot.com
+bbb        Big Buck Bunny, (c) Blender Foundation | peach.blender.org, CC BY 3.0
+sintel     Sintel, (c) Blender Foundation | durian.blender.org, CC BY 3.0
+cosmos     Cosmos Laundromat, Andy Goralczyk and the Blender Foundation, CC BY 4.0
+llama      Caminandes: Llamigos, Blender Foundation, CC BY 4.0
+nemo       Little Nemo in Slumberland (1905), Winsor McCay, 퍼블릭 도메인
+krazy      Krazy Kat (1918), George Herriman, 퍼블릭 도메인
+yellow     The Yellow Kid (1897), R. F. Outcault, 퍼블릭 도메인
+fanto      Fantômas (1913), Gaumont, 퍼블릭 도메인
+fanto2     Juve contre Fantômas (1913), Gaumont, 퍼블릭 도메인
+mystery    Les Mystères de New-York (1915), Charles Tichon, 퍼블릭 도메인
+
+CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
