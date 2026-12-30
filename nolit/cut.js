@@ -31,8 +31,8 @@ async function guess(c,W,H){const[o,s]=await start(),N=320,t=document.createElem
  const out=await s.run({[s.inputNames[0]]:new o.Tensor('float32',x,[1,3,N,N])}),y=out[s.outputNames[0]].data;let lo=1e9,up=-1e9;for(let i=0;i<N*N;i++){lo=Math.min(lo,y[i]);up=Math.max(up,y[i])}
  const mk=q.createImageData(N,N);for(let i=0;i<N*N;i++)mk.data[i*4+3]=Math.max(0,Math.min(1,((y[i]-lo)/(up-lo||1)-.35)/.4))*255;q.putImageData(mk,0,0);
  const big=document.createElement('canvas');big.width=W;big.height=H;const bg=big.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(t,0,0,W,H);return bg.getImageData(0,0,W,H).data}
-export async function cut(f){
- const c=await shrink(f,480),W=c.width,H=c.height,g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,W,H),p=im.data;
+export async function cut(f,max=480){
+ const c=await shrink(f,max),W=c.width,H=c.height,g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,W,H),p=im.data;
  let clear=0;for(let i=3;i<p.length;i+=4)if(p[i]<20)clear++;
  if(clear<W*H*.05){
   const F=flat(p,W,H);let kept=0;if(F)for(const v of F.out)if(!v)kept++;
