@@ -253,4 +253,4 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 .rail>.mv{width:108px}.one .rail>.mv .no{padding:7px 9px 8px;font-size:9.5px;line-height:1.45}.one .rail>.mv .no>b{font-size:10.5px}
 .rail>.addtk{flex:none;width:56px}.r-travel>.addtk{width:184px}.r-movie>.addtk{width:108px}
 /* 영화: 포스터 둘레에는 선을 두지 않고, 아래쪽 선은 연하게 */
-.rail>.mv{--e:light-dark(#dcdee3,#46484d)}.rail>.mv .po{margin:-.5px -.5px 0;border-radius:9px 9px 0 0;box-shadow:none}
+.rail>.mv{--e:light-dark(#dcdee3,#46484d)}.rail>.mv .po{width:calc(100% + 1px);margin:-.5px -.5px 0;border-radius:9px 9px 0 0;box-shadow:none}
