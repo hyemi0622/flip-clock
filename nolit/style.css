@@ -315,3 +315,5 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 .ph img{--o:1.6px;filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(var(--o)*-1) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(var(--o)*-1) 0 #fff) drop-shadow(0 1px 2px #00000047)}
 /* 스티커가 겹쳐도 보드 넘기기가 보이게 */
 .bpg{height:24px;min-height:24px!important;gap:2px;padding:0 3px;border-radius:99px;background:light-dark(#fffffff0,#303236f0);box-shadow:0 0 0 1px light-dark(#ececef,#45474c)}.bpg .ib{width:22px!important;height:22px!important}.bpg span.ib{width:6px!important}
+/* 여행 날짜마다: 일정 추가 · 기록 추가 */
+.ladd>div{display:flex;gap:14px}.ladd:hover div{color:var(--sub)}.ladd div button{color:inherit;font-size:inherit;padding:4px 0}.ladd div button:hover{color:var(--title)}
