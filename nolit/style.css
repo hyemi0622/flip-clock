@@ -95,3 +95,4 @@ html{overflow-x:clip}
 @media(max-width:760px){.bar2{gap:5px}.bar2 .pill{padding-left:10px;padding-right:10px}}
 #pop:not(.on){visibility:hidden}
 .one #s-photos{display:flex;flex-direction:column}.one #s-photos>.card{flex:1}
+.po span{overflow-wrap:anywhere}
