@@ -223,3 +223,4 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 /* recap: 배경 없이 영수증만 */
 #s-recap.solo{background:none;box-shadow:none;border:0;padding:4px 2px}
 .discs .sadd{align-self:start}
+.one main #s-board:not(:has(.nov)) .ib.cp{filter:drop-shadow(0 0 1px #000c) drop-shadow(0 0 4px #0009)}.one main #s-board:not(:has(.nov)) .ib.cp svg{width:17px;height:17px;stroke-width:2}
