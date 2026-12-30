@@ -317,3 +317,5 @@ button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-spac
 .bpg{height:24px;min-height:24px!important;gap:2px;padding:0 3px;border-radius:99px;background:light-dark(#fffffff0,#303236f0);box-shadow:0 0 0 1px light-dark(#ececef,#45474c)}.bpg .ib{width:22px!important;height:22px!important}.bpg span.ib{width:6px!important}
 /* 여행 날짜마다: 일정 추가 · 기록 추가 */
 .ladd>div{display:flex;gap:14px}.ladd:hover div{color:var(--sub)}.ladd div button{color:inherit;font-size:inherit;padding:4px 0}.ladd div button:hover{color:var(--title)}
+/* 달력에 붙는 포스터·CD·누끼의 흰 테두리는 얇게 */
+:is(.stk,.day)>.po{box-shadow:0 0 0 1px #fff,0 1px 4px 1px #0000002e}:is(.stk,.day)>.cd{box-shadow:0 0 0 .8px #fff,0 1px 4px .8px #0000002e}:is(.day,.day .stk)>img{--o:.8px}
