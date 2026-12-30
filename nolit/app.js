@@ -41,10 +41,13 @@ const message=t=>{$('app').innerHTML=`<p class="wait">${esc(t)}</p>`};
 /* 사진은 무거워서 보일 때 하나씩 받는다 */
 async function photo(id){if(!/^\w{4,40}$/.test(id))return '';return photos[id]??=ROOM?fetch(`${DB}/nolit/${ROOM}/ph/${id}/s.json`).then(r=>r.json()).catch(()=>''):Promise.resolve(JSON.parse(localStorage.getItem('nolit-v1')||'{}').ph?.[id]?.s||'')}
 const seer=new IntersectionObserver(L=>L.forEach(async o=>{if(!o.isIntersecting)return;const n=o.target;seer.unobserve(n);const s=await photo(n.dataset.ph);if(/^data:image\/(webp|png|jpeg);base64,/.test(s||''))n.src=s;else delete photos[n.dataset.ph]}),{rootMargin:'300px'});
-/* KOPIS 포스터 원본은 아주 커서, 보이는 것만 두 장씩 받아 작게 줄여 그린다 */
+/* 받은 포스터를 기기에 저장해두는 일꾼 */
+try{navigator.serviceWorker?.register('./sw.js').catch(()=>{})}catch{}
+/* KOPIS 포스터 원본은 아주 커서, 보이는 것만 여섯 장씩 받아 작게 줄여 그린다 */
 const small={},jobs=[];let running=0;
-const pump=()=>{while(running<2&&jobs.length){running++;jobs.shift()().finally(()=>{running--;pump()})}};
-const shrink=u=>small[u]??=new Promise(ok=>{jobs.push(async()=>{try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,340/i.naturalWidth),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);small[u]=c;ok(c)}catch{delete small[u];ok(null)}});pump()});
+const pump=()=>{while(running<6&&jobs.length){running++;jobs.shift()().finally(()=>{running--;pump()})}};
+const big=u=>u.replace('/600x600bb.','/400x400bb.');
+const shrink=u=>small[u]??=new Promise(ok=>{jobs.push(async()=>{try{const i=new Image();i.src=big(u);await i.decode();const k=Math.min(1,340/i.naturalWidth),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);small[u]=c;ok(c)}catch{delete small[u];try{(await caches.open('nolit-img')).delete(big(u))}catch{}ok(null)}});pump()});
 /* 보이는 크기에 맞춰 절반씩 줄여 그린다. 한 번에 줄이면 작은 포스터와 CD가 깨져 보인다 */
 const paint=(n,c)=>{if(!c)return;const k=Math.min(1,Math.max(n.clientWidth/c.width,n.clientHeight/c.height)*Math.max(2,devicePixelRatio||1))||1,W=Math.max(1,Math.round(c.width*k)),H=Math.max(1,Math.round(c.height*k));let s=c;while(s.width>W*2){const h=document.createElement('canvas');h.width=s.width>>1;h.height=Math.max(1,s.height>>1);const g=h.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,h.width,h.height);s=h}n.width=W;n.height=H;const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,0,W,H)};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>document.querySelectorAll('canvas[data-po]').forEach(n=>{const c=small[n.dataset.po];if(c instanceof HTMLCanvasElement)paint(n,c)}),200)});
