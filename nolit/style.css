@@ -281,8 +281,11 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 /* 달력: 그날 한 여가를 겹쳐서 */
 .stk{display:grid;place-items:center;width:42px;height:59px;margin-top:4px;flex:none;z-index:1}.day .stk>*{grid-area:1/1;margin:0;transition:transform .2s}.day .stk>.po{width:42px}.day .stk>.cd{width:42px}.day .stk>img{width:54px;height:59px;object-fit:contain;--o:.7px}
 .day .stk>:last-child{z-index:3;transform:scale(.95)}.stk.n1{translate:-6px}.day .stk>:nth-last-child(2){transform:translate(var(--fx,21px),3px) rotate(12deg) scale(.84);z-index:2}.day .stk>:nth-last-child(3){transform:translate(calc(var(--fx,21px)*-1),3px) rotate(-12deg) scale(.84)}
-.stk>.po{box-shadow:0 0 0 1.5px var(--stk,light-dark(#fff,#2a2c2e)),0 1px 4px #00000026}
+.stk>.po{box-shadow:0 0 0 2px #fff,0 1px 5px 2px #0000002e}.stk>.cd{box-shadow:0 0 0 1.5px #fff,0 1px 5px 1.5px #0000002e}
 @media(hover:hover){.day:hover .stk>:nth-last-child(2){transform:translate(calc(var(--fx,21px) + 3px),1px) rotate(15deg) scale(.84)}.day:hover .stk>:nth-last-child(3){transform:translate(calc(var(--fx,21px)*-1 - 3px),1px) rotate(-15deg) scale(.84)}}
 @media(max-width:760px){.stk{--fx:12px;width:36px;height:50px}.day .stk>.po,.day .stk>.cd{width:36px}.day .stk>img{width:44px;height:50px}}
 @media(max-width:380px){.stk{--fx:9px}.stk.n1{translate:-3px}}
 @media(prefers-reduced-motion:reduce){.day .stk>*{transition:none}}
+/* 달력 사진은 폴더 속 사진처럼 흰 선으로 감싼다. 배경을 지운 사진은 모양을 따라간다 */
+.day .stk>img{width:auto;height:auto;max-width:48px;max-height:56px;border-radius:4px;--o:1.6px;--oc:#fff;filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(var(--o)*-1) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(var(--o)*-1) 0 #fff) drop-shadow(0 1px 2px #00000047)}
+@media(max-width:760px){.day .stk>img{max-width:39px;max-height:47px;--o:1.3px}}
