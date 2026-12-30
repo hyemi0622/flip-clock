@@ -27,5 +27,20 @@ song-snow      Evening Snow at Kambara, Utagawa Hiroshige, Cleveland Museum of A
 song-monet     Water Lilies (Agapanthus), Claude Monet, Cleveland Museum of Art, CC0
 song-sky       A Winter Sky, George Inness, Cleveland Museum of Art, CC0
 
+새 표지 (그림을 자르고 제목을 얹어 만듦)
+book2-alice    The Rabbits, Henri Charles Guérard, Cleveland Museum of Art, CC0
+book2-나머지   Standard Ebooks 표지에 쓰인 그림, CC0
+comic2-lake    A Dreamer's Lake, David Revoy, CC BY 4.0
+comic2-bloom   In Bloom, David Revoy, CC BY 4.0
+comic2-rain    Rainy Days, David Revoy, CC BY 4.0
+video2-spring  Flight of Spring, David Revoy, CC BY 4.0
+video2-moon    월하정인, 신윤복, 퍼블릭 도메인
+video2-geo     거문고 줄 고르는 여인, 신윤복, 퍼블릭 도메인
+video2-mi      미인도, 신윤복, 퍼블릭 도메인
+film2-rain     Rain City, David Revoy, CC BY 4.0
+song2-night    Spooky Cute House, David Revoy, CC BY 4.0
+song2-winter   Winter Fairies, David Revoy, CC BY 4.0
+song2-flower   Butterflies on Roses, Cleveland Museum of Art, CC0
+
 CC BY 3.0  https://creativecommons.org/licenses/by/3.0/
 CC BY 4.0  https://creativecommons.org/licenses/by/4.0/
