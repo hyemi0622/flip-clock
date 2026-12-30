@@ -19,8 +19,8 @@ h2 span{flex:1}
 /* 달력 */
 .g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.dow span{text-align:center;font-size:12px;color:var(--sub);padding-bottom:6px}
 .day{height:112px;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:6px;border-radius:12px}
-.day:hover{background:var(--in)}.day.sel i{box-shadow:0 0 0 1px var(--dotc)}
-.day i{font-style:normal;font-size:12px;line-height:18px;color:var(--sub);min-width:22px;text-align:center;border-radius:99px;z-index:1}.day.has i{color:var(--title);font-weight:600}.day.today i{background:var(--fill);color:var(--on)}
+.day:hover{background:var(--in)}.day.sel>i{box-shadow:0 0 0 1px var(--dotc)}
+.day>i{font-style:normal;font-size:12px;line-height:18px;color:var(--sub);min-width:22px;text-align:center;border-radius:99px;z-index:1}.day.has>i{color:var(--title);font-weight:600}.day.today>i{background:var(--fill);color:var(--on)}
 .day .po{width:42px;margin-top:4px;z-index:1;border-radius:4px}.day>img{height:59px;width:54px;object-fit:contain;margin-top:4px;z-index:1}.day .tag{margin-top:20px;z-index:1;background:var(--raise)}
 .day em{position:absolute;right:calc(50% - 40px);top:7px;z-index:2;font:500 11px/16px Pretendard,sans-serif;color:var(--sub)}
 .day u{position:absolute;top:44px;height:30px;left:0;right:0;background:light-dark(#e6e8ed,#3a3c41)}.day u.s{left:6px;border-radius:8px 0 0 8px}.day u.e{right:6px;border-radius:0 8px 8px 0}.day u.s.e{border-radius:8px}
@@ -150,7 +150,7 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 @media(max-width:260px){.solo .sleeve{width:min(158px,86%)}.now{margin:7px 0 7px}.ph{width:calc(34% * var(--s))}.bd{--u:17cqw}}
 /* 노션 안에서는 글자와 버튼을 작게 (손가락으로 누르는 폰은 그대로) */
 @media(hover:hover){.one main{font-size:11px}.one main .pill{padding:4px 10px;font-size:10.5px}.one main .ib{width:26px;height:26px}.one main .ib svg{width:13px;height:13px}
-.one .head{min-height:26px;margin-bottom:9px;gap:4px}.one .head b,.one .two>.card .head b{font-size:12px}.one .card:not(.bd){padding:14px}.one .dow span,.one .day i{font-size:10px}.one .day b{font-size:9.5px}
+.one .head{min-height:26px;margin-bottom:9px;gap:4px}.one .head b,.one .two>.card .head b{font-size:12px}.one .card:not(.bd){padding:14px}.one .dow span,.one .day>i{font-size:10px}.one .day b{font-size:9.5px}
 .one main :is(.row,.li,.line,.trip,.nums) small,.one main .line time{font-size:10.5px}.one .dd{font-size:10px;padding:0 7px}.one .trip b{font-size:13px}.one .nums b{font-size:14.5px}.one .memo{padding:9px 12px}
 .one main input:not([type=file]){font-size:11px;padding:6px 10px;border-radius:9px}.one .addt{margin-top:10px}.one .addt .tabs{margin-bottom:7px}.one main .tabs,.one .bar2{gap:5px}
 .one .now b{font-size:11.5px}.one .now small{font-size:10.5px}.one .discs small,.one .pg small{font-size:9.5px}.one .pg{min-height:26px}
@@ -243,9 +243,9 @@ radial-gradient(circle closest-side,var(--slot,#e4e5e9) 0 40%,#0000003d 41% 42.5
 radial-gradient(circle closest-side,#0000 0 64%,#00000024 65% 66.5%,#ffffffd9 67.5% 69%,#0000 70% 94%,#0000001f 96%,#ffffffb3 98%),
 conic-gradient(from 18deg,#f4f5f8eb,#ffffff 13%,#dfe6f2eb 22%,#f6f7faeb 40%,#e9e6f3eb 55%,#ffffff 63%,#e3e8eeeb 74%,#f4f5f8eb);
 box-shadow:0 .6cqw 1.6cqw #0000002e}
-.sleeve{--slot:light-dark(#d9dade,#26272a);position:relative;background:linear-gradient(155deg,light-dark(#fff,#3a3c40) 20%,light-dark(#ececee,#2c2e31));box-shadow:inset 0 0 0 .5px light-dark(#0000001f,#ffffff1f),inset 0 1px 0 light-dark(#fff,#ffffff14)}
-.sleeve::before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(155deg,light-dark(#e6e6e9,#26272a),light-dark(#fcfcfd,#34363a))}
-.sleeve .cd{box-shadow:0 1px 4px #0000001a}
+.sleeve{--slot:light-dark(#d9dade,#26272a);position:relative;background:linear-gradient(155deg,light-dark(#fff,#3a3c40) 20%,light-dark(#ececee,#2c2e31));box-shadow:inset 0 0 0 .5px light-dark(#0000001f,#ffffff1f),inset 0 1px 0 light-dark(#fff,#ffffff1f),inset 0 -2px 3px #0000000d}
+.sleeve::before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(155deg,light-dark(#e6e6e9,#26272a),light-dark(#fcfcfd,#34363a));box-shadow:inset 0 1px 3px #0000001f}
+.sleeve .cd{box-shadow:0 2px 5px #00000024,0 5px 10px #00000014}
 @media(hover:none){.one main #s-board:not(:has(.nov)) .ib.cp svg{stroke-width:1.5}}
 /* 티켓: 한 단계 작게 */
 .rail{gap:10px}.rail>.sh{width:min(330px,88vw);grid-template-columns:80px minmax(0,1fr) 66px}.rail>.sh .po{min-height:112px}.one .rail>.sh .in{padding:10px 12px}.one .rail>.sh .in>b{font-size:11.5px;line-height:1.35}.one .rail>.sh .in p{font-size:10px;line-height:1.5;padding-top:5px}.one .rail>.sh .in p b{font-size:10px}.one .rail>.tk small{font-size:9.5px}.one .rail>.sh .no{padding:8px 6px}.one .rail>.sh .no b{font-size:11px}.one .rail>.sh .sr{font-size:9px}
@@ -266,7 +266,7 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 /* 누끼 사진 테두리: 밝은 화면은 회색, 어두운 화면은 흰색 */
 .ph img,.day>img,.row>img{--o:1px;--oc:light-dark(#b4b6bc,#fff);filter:drop-shadow(var(--o) 0 0 var(--oc)) drop-shadow(calc(var(--o)*-1) 0 0 var(--oc)) drop-shadow(0 var(--o) 0 var(--oc)) drop-shadow(0 calc(var(--o)*-1) 0 var(--oc))}.day>img{--o:.7px}.row>img{--o:.5px}
 /* 노래: 두 줄이 늘 같은 자리에 오게 */
-#s-song.solo .sleeve{width:min(210px,97%,calc(100vh - 209px))}#s-song.solo .now{margin:5px 0 4px}#s-song.solo .discs{align-content:start}#s-song.solo .discs:has(+.pg small){min-height:118px}#s-song.solo .pg{min-height:22px;height:22px;margin-top:3px}
+#s-song.solo .sleeve{width:min(210px,97%,calc(100vh - 205px))}#s-song.solo .now{margin:3px 0 2px}#s-song.solo .discs{align-content:start}#s-song.solo .discs:has(+.pg small){min-height:118px}#s-song.solo .pg{min-height:22px;height:22px;margin-top:3px}
 /* recap: 좁은 칸 */
 @media(max-width:210px){#s-recap .pw{width:94%}#s-recap .paper{padding:15px 9px 18px;font-size:9px}#s-recap .paper h4{font-size:12.5px}#s-recap .rl{gap:4px;white-space:nowrap}#s-recap .rl.tt{font-size:10px}#s-recap .rl.hd{font-size:8.5px}#s-recap .paper>small{font-size:8px}#s-recap .head{gap:3px}#s-recap .head .pill{padding-left:7px;padding-right:7px}#s-recap .head .ib{width:18px}#s-recap .head b{margin-right:3px}}
 /* 위젯 안 제목 */
@@ -285,3 +285,10 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 @media(min-width:700px){#s-trip .tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,44%);gap:20px;min-height:calc(100vh - 36px)}#s-trip .fw{justify-content:center;padding:0}}
 @media(prefers-reduced-motion:reduce){.fp{transition:none}}
 .alb .abg{height:min(300px,calc(100dvh - 150px));display:grid;place-items:center;border-radius:12px;overflow:hidden;background:var(--in)}.abg img{max-width:100%;max-height:100%;object-fit:contain;min-height:0}.abn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0 14px;position:relative}.abn .pill{position:absolute;right:0}
+/* 아주 좁은 칸의 노래: 플레이어가 동그래지지 않게 */
+@media(max-width:120px){#s-song.solo .sleeve{padding:5%;border-radius:12%}#s-song.solo .sleeve::before{inset:3%}#s-song.solo .discs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}#s-song.solo .discs small{font-size:7px}#s-song.solo .pg{gap:0}#s-song.solo .pg small{white-space:nowrap;font-size:8px}#s-song.solo .pg .ib{width:14px}}
+/* 작은 CD: 1px보다 가는 홈과 테두리는 깨져 보여서 빼고, 매끈하게 */
+@container (max-width:80px){
+.cd:not(.off)::before{background:conic-gradient(from 18deg,#fff0 0 4%,#ffb8d63d 8%,#ffe6b03d 11%,#ffffff8c 14%,#c2f3da3d 17%,#b0daff42 20%,#fff0 28% 53%,#bdd4ff3a 58%,#ffffff7a 63.5%,#ffeab53a 67%,#ffc2d73a 70%,#fff0 78%);box-shadow:inset 0 0 0 1px light-dark(#00000024,#ffffff2e)}
+.cd:not(.off) i{width:30cqw;height:30cqw;box-sizing:border-box;background:var(--slot,light-dark(#fafafa,#242527));border:max(2px,8cqw) solid #f3f4f7e6;background-clip:padding-box;box-shadow:0 0 0 .5px #0000002e}
+}
