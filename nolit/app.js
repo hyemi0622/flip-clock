@@ -40,13 +40,19 @@ const message=t=>{$('app').innerHTML=`<p class="wait">${esc(t)}</p>`};
 /* 사진은 무거워서 보일 때 하나씩 받는다 */
 async function photo(id){if(!/^\w{4,40}$/.test(id))return '';return photos[id]??=ROOM?fetch(`${DB}/nolit/${ROOM}/ph/${id}/s.json`).then(r=>r.json()).catch(()=>''):Promise.resolve(JSON.parse(localStorage.getItem('nolit-v1')||'{}').ph?.[id]?.s||'')}
 const seer=new IntersectionObserver(L=>L.forEach(async o=>{if(!o.isIntersecting)return;const n=o.target;seer.unobserve(n);const s=await photo(n.dataset.ph);if(/^data:image\/(webp|png|jpeg);base64,/.test(s||''))n.src=s;else delete photos[n.dataset.ph]}),{rootMargin:'300px'});
-const fill=root=>root.querySelectorAll('img[data-ph]:not([src])').forEach(n=>seer.observe(n));
+/* KOPIS 포스터 원본은 아주 커서, 보이는 것만 두 장씩 받아 작게 줄여 그린다 */
+const small={},jobs=[];let running=0;
+const pump=()=>{while(running<2&&jobs.length){running++;jobs.shift()().finally(()=>{running--;pump()})}};
+const shrink=u=>small[u]??=new Promise(ok=>{jobs.push(async()=>{try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,340/i.naturalWidth),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);small[u]=c;ok(c)}catch{delete small[u];ok(null)}});pump()});
+const paint=(n,c)=>{if(c){n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0)}};
+const eye=new IntersectionObserver(L=>L.forEach(async o=>{if(!o.isIntersecting)return;eye.unobserve(o.target);paint(o.target,await shrink(o.target.dataset.po))}));
+const fill=root=>{root.querySelectorAll('img[data-ph]:not([src])').forEach(n=>seer.observe(n));root.querySelectorAll('canvas[data-po]').forEach(n=>{const c=small[n.dataset.po];c instanceof HTMLCanvasElement?paint(n,c):eye.observe(n)})};
 const img=(id,alt='')=>`<img data-ph="${esc(id)}" alt="${esc(alt)}">`;
 
 /* ---- 조각 ---- */
 const isP=e=>e.cat==='show'||e.cat==='movie',isT=e=>isP(e)||e.cat==='travel',lbl=e=>e.cat==='show'&&e.x.장르||CAT[e.cat]||'기록';
 const safe=u=>/^https:\/\/(www\.)?kopis\.or\.kr\/[\w./-]+$/.test(u||'')?u:'',tint=t=>{let h=7;for(const c of String(t))h=h*31+c.codePointAt(0)>>>0;return TINT[h%TINT.length]};
-const po=e=>{const u=safe(e.pi);return `<div class="po ${e.t.length%2?'v':''}" style="--k:${tint(e.t)}">${/^ph:/.test(e.pi||'')?img(e.pi.slice(3)):u?`<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span>${esc(e.t)}</span></div>`};
+const po=e=>{const u=safe(e.pi);return `<div class="po ${e.t.length%2?'v':''}" style="--k:${tint(e.t)}">${/^ph:/.test(e.pi||'')?img(e.pi.slice(3)):u?`<canvas data-po="${u}"></canvas>`:''}<span>${esc(e.t)}</span></div>`};
 const pic=e=>isP(e)?po(e):e.ph?.[0]&&e.cat!=='travel'?img(e.ph[0].i):`<span class="tag">${esc(lbl(e))}</span>`;
 const sub=e=>e.cat==='travel'?(e.x.출발지||e.x.도착지?`${e.x.출발지||''} → ${e.x.도착지||''}`:'여행'):[e.x.시간,e.x.장소].filter(Boolean).join(' · ')||(e.r?star(e.r):CAT[e.cat]);
 const wear=e=>['겉옷','상의','하의','신발','가방','액세서리'].map(k=>e.x[k]).filter(Boolean).join(', '),ate=e=>[e.x.식당,e.x.메뉴].filter(Boolean).join(' · ');
@@ -118,9 +124,9 @@ const GEN=[['뮤지컬','뮤지컬'],['연극','연극'],['대중음악','콘서
 const api=()=>{const u=D.set?.main?.kopis||'';return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)?u:''},ask=async p=>{const r=await(await fetch(api()+'?'+new URLSearchParams(p),{signal:AbortSignal.timeout(20000)})).json();if(r.error)throw Error(r.error);return r.items||[]};
 let hits=[];
 function finder(day){let timer,turn=0;const go=()=>{clearTimeout(timer);tmp.pk=null;const w=$('nt').value.trim(),me=++turn;if(w.length<2||!api()){$('res').innerHTML='';return}
-  timer=setTimeout(async()=>{$('res').innerHTML='<p class="hint">찾는 중이에요.</p>';try{const L=await ask({q:w,d:day()||iso()});if(me!==turn||!$('res'))return;const on=(day()||'').replace(/-/g,'.'),far=f=>!on||f.from<=on&&on<=f.to?0:1;L.sort((a,b)=>far(a)-far(b));hits=L;$('res').innerHTML=L.slice(0,20).map((f,i)=>`<button type="button" class="row" data-a="pick" data-i="${i}">${po({t:name(f.title),pi:f.poster.replace(/^http:\/\/(www\.)?/,'https://')})}<div><b>${esc(f.title)}</b><small>${esc([gen(f.genre),f.place,`${f.from.slice(5)} - ${f.to.slice(5)}`].join(' · '))}</small></div></button>`).join('')||'<p class="hint">이 날짜 무렵에는 없어요. 날짜를 확인하거나, 그대로 적고 포스터를 직접 넣어도 돼요.</p>'}catch(e){console.error(e);if(me===turn&&$('res'))$('res').innerHTML='<p class="hint">공연 정보를 불러오지 못했어요. 그대로 적어도 저장돼요.</p>'}},600)};
+  timer=setTimeout(async()=>{$('res').innerHTML='<p class="hint">찾는 중이에요.</p>';try{const L=await ask({q:w,d:day()||iso()});if(me!==turn||!$('res'))return;const on=(day()||'').replace(/-/g,'.'),far=f=>!on||f.from<=on&&on<=f.to?0:1;L.sort((a,b)=>far(a)-far(b));hits=L;$('res').innerHTML=L.slice(0,20).map((f,i)=>`<button type="button" class="row" data-a="pick" data-i="${i}">${po({t:name(f.title),pi:f.poster.replace(/^http:\/\/(www\.)?/,'https://')})}<div><b>${esc(f.title)}</b><small>${esc([gen(f.genre),f.place,`${f.from.slice(5)} - ${f.to.slice(5)}`].join(' · '))}</small></div></button>`).join('')||'<p class="hint">이 날짜 무렵에는 없어요. 날짜를 확인하거나, 그대로 적고 포스터를 직접 넣어도 돼요.</p>';fill($('res'))}catch(e){console.error(e);if(me===turn&&$('res'))$('res').innerHTML='<p class="hint">공연 정보를 불러오지 못했어요. 그대로 적어도 저장돼요.</p>'}},600)};
  $('nt').addEventListener('input',go);$('nd').addEventListener('change',()=>{if(!tmp.pk)go()})}
-async function pick(i){const f=hits[i],mine=tmp;if(!f)return;tmp.pk=f;tmp.pi=f.poster.replace(/^http:\/\/(www\.)?/,'https://');dirty=true;$('nt').value=name(f.title);$('res').innerHTML=`<div class="row">${po({t:name(f.title),pi:tmp.pi})}<div><b>${esc(name(f.title))}</b><small>${esc(gen(f.genre))} · ${esc(f.place)}</small></div></div>`;
+async function pick(i){const f=hits[i],mine=tmp;if(!f)return;tmp.pk=f;tmp.pi=f.poster.replace(/^http:\/\/(www\.)?/,'https://');dirty=true;$('nt').value=name(f.title);$('res').innerHTML=`<div class="row">${po({t:name(f.title),pi:tmp.pi})}<div><b>${esc(name(f.title))}</b><small>${esc(gen(f.genre))} · ${esc(f.place)}</small></div></div>`;fill($('res'));
  const set=(k,v)=>{const n=dlg.querySelector(`[data-k="${k}"]`);if(n&&v)n.value=v};if($('wg'))$('wg').value=gen(f.genre);set('장르',gen(f.genre));set('장소',f.place);
  try{const[x]=await ask({id:f.id});if(tmp!==mine||tmp.pk!==f||!x)return;const c=dlg.querySelector('[data-k="캐스트"]');if(c&&!c.value)c.value=(x.cast||'').trim();set('러닝타임',x.runtime)}catch(e){console.error(e)}}
 const day=(n,name)=>{const v=$(n)?.value;if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v))return v;say(`${name}를 골라주세요`);$(n)?.focus();return ''};
