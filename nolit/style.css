@@ -23,7 +23,6 @@ h2 span{flex:1}
 .day>i{font-style:normal;font-size:12px;line-height:18px;color:var(--sub);min-width:22px;text-align:center;border-radius:99px;z-index:1}.day.has>i{color:var(--title);font-weight:600}.day.today>i{background:var(--fill);color:var(--on)}
 .day .po{width:42px;margin-top:4px;z-index:1;border-radius:4px}.day>img{height:59px;width:54px;object-fit:contain;margin-top:4px;z-index:1}.day .tag{margin-top:20px;z-index:1;background:var(--raise)}
 .day em{position:absolute;right:calc(50% - 40px);top:7px;z-index:2;font:500 11px/16px Pretendard,sans-serif;color:var(--sub)}
-.day u{position:absolute;top:44px;height:30px;left:0;right:0;background:light-dark(#e6e8ed,#3a3c41)}.day u.s{left:6px;border-radius:8px 0 0 8px}.day u.e{right:6px;border-radius:0 8px 8px 0}.day u.s.e{border-radius:8px}
 .day b{width:calc(100% - 4px);margin-top:3px;font-size:11.5px;line-height:15px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
 #pop{position:fixed;z-index:9;width:320px;background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 14px 40px #00000026;pointer-events:none;opacity:0;transition:opacity .12s}#pop.on{opacity:1}
 .pi{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px}.pi+.pi{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.pi.n{grid-template-columns:minmax(0,1fr)}.pi small{color:var(--sub);font-size:12.5px}.pi b{display:block;color:var(--title);font-size:15px;line-height:1.35}.pi dl{display:grid;grid-template-columns:34px minmax(0,1fr);gap:1px 8px;margin:6px 0 0;font-size:13px}.pi dt{color:var(--sub)}.pi dd{margin:0}.pi p{margin:7px 0 0;font-size:13px}
@@ -77,7 +76,7 @@ select{width:100%;border:0;border-radius:11px;background:var(--in);padding:0 13p
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);background:var(--fill);color:var(--on);border-radius:99px;padding:8px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:20;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}
 img[data-ph]:not([src]){visibility:hidden}.wait{color:var(--sub);text-align:center;padding:60px 0}.hint{color:var(--sub);font-size:13px;margin:0}
 .res{display:grid;gap:2px;margin-top:6px}
-@media(max-width:760px){.two,.tks{grid-template-columns:minmax(0,1fr)}.card{padding:16px 14px}h2{margin-top:32px}.tks{gap:12px}.day{height:100px}.day em{right:0}.day .po{width:36px}.day>img{height:50px;width:44px}.day u{top:40px}.day b{font-size:11px;letter-spacing:-.4px}.sh{grid-template-columns:96px minmax(0,1fr) 78px}.sh .in{padding:14px}.sh .in>b,.sh .no b{font-size:16px}.ri .in,.ri .no{padding-inline:18px}.dc,.dh,.dfoot{padding-left:18px;padding-right:18px}}
+@media(max-width:760px){.two,.tks{grid-template-columns:minmax(0,1fr)}.card{padding:16px 14px}h2{margin-top:32px}.tks{gap:12px}.day{height:100px}.day em{right:0}.day .po{width:36px}.day>img{height:50px;width:44px}.day b{font-size:11px;letter-spacing:-.4px}.sh{grid-template-columns:96px minmax(0,1fr) 78px}.sh .in{padding:14px}.sh .in>b,.sh .no b{font-size:16px}.ri .in,.ri .no{padding-inline:18px}.dc,.dh,.dfoot{padding-left:18px;padding-right:18px}}
 @media(max-width:380px){.day .tag{width:34px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 진짜 포스터 */
@@ -206,7 +205,7 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 #s-today .head{padding-right:22px}#s-today .head b{white-space:nowrap;margin-right:0!important}
 /* 달력: 기간 선과 이름만 있는 날 */
 .day s{position:absolute;left:0;right:0;top:calc(40px + var(--l)*8px);height:3px;background:var(--c);opacity:1;text-decoration:none}.day s.s{left:8px;border-radius:4px 0 0 4px}.day s.e{right:8px;border-radius:0 4px 4px 0}
-.day .nm{margin-top:22px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:14px;overflow-wrap:anywhere;color:var(--title)}.day u~.nm{display:block;margin-top:27px;white-space:nowrap;padding:0 8px;box-sizing:border-box}
+.day .nm{margin-top:22px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:14px;overflow-wrap:anywhere;color:var(--title)}
 /* 달력에 넣을 사진 고르기 */
 .cvl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cvl button{width:50px;height:50px;border-radius:10px;background:var(--in);padding:4px}.cvl button.on{box-shadow:0 0 0 1.5px var(--fill)}.cvl img{width:100%;height:100%;object-fit:contain}
 /* 풍경 사진 판 */
@@ -306,3 +305,11 @@ dialog{scroll-padding:52px 0 112px}#hid:empty{display:none}.pinfo div{flex-wrap:
 .day>.po{margin-top:5px}@media(max-width:760px){.day>img{max-width:41px;max-height:48px;--o:1.3px}}
 /* 기간 선은 독서 일지처럼 표지 뒤로 지나간다 */
 .day s~.nm{margin-top:32px}@media(max-width:760px){.day s{top:calc(37px + var(--l)*7px)}}
+/* 컬렉션 보드: 이름, 넘기기, 새 보드 */
+button.ttl{pointer-events:auto;z-index:44;max-width:calc(100% - 64px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px}
+.bpg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:44;margin:0;white-space:nowrap}.bpg small{font-size:9.5px;min-width:30px;text-align:center}
+.bd.in-r{animation:bdr .28s ease-out}.bd.in-l{animation:bdl .28s ease-out}@keyframes bdr{from{transform:translateX(26px);opacity:.3}}@keyframes bdl{from{transform:translateX(-26px);opacity:.3}}@media(prefers-reduced-motion:reduce){.bd.in-r,.bd.in-l{animation:none}}
+.nb{display:grid;place-items:center}.nb form{display:grid;gap:9px;justify-items:center;width:min(190px,calc(100% - 32px))}.nb b{font-size:13px;font-weight:600;color:var(--title)}.nb input{width:100%;text-align:center}
+.cvl.big button{width:62px;height:62px}#hid .tabs{margin:8px 0 6px;flex-wrap:wrap}
+/* 컬렉션 누끼도 달력처럼 흰 테두리에 옅은 그림자 */
+.ph img{--o:1.6px;filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(var(--o)*-1) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(var(--o)*-1) 0 #fff) drop-shadow(0 1px 2px #00000047)}
