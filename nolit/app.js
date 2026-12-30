@@ -18,11 +18,11 @@ const FORM={
  etc:[['후기',['기분','날씨',['기억하고 싶은 것',1]]],['기본',['장소',['시간',0,'time'],'함께','쓴 돈']]]};
 
 /* ---- 저장 ---- */
-let shots=new Set(),D={},live=false,write=null,E=[],G=[],tmp=null,dirty=false;
+let D={},live=false,write=null,E=[],G=[],tmp=null,dirty=false;
 const KINDS=['e','wish','pack','set'],photos={};
 const say=t=>{const n=$('toast');n.textContent=t;n.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>n.classList.remove('on'),2600)};
 const list=k=>Object.entries(D[k]||{}).map(([id,v])=>({...v,id}));
-function load(d){D=d||{};const A0=list('e').filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d||'')&&e.t);G=A0.filter(e=>e.cat==='song').sort((a,b)=>b.d.localeCompare(a.d)||(b.n||0)-(a.n||0));E=A0.filter(e=>e.cat!=='song').map(e=>({...e,x:e.x||{},ph:Object.values(e.ph||{}),end:e.cat==='travel'?(e.end>e.d?e.end:e.d):rg(e.cat)?(e.go?(iso()>e.d?iso():e.d):e.end>e.d?e.end:e.d):undefined}));shots=new Set(E.flatMap(e=>e.ph.map(p=>p.i)))}
+function load(d){D=d||{};const A0=list('e').filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.d||'')&&e.t);G=A0.filter(e=>e.cat==='song').sort((a,b)=>b.d.localeCompare(a.d)||(b.n||0)-(a.n||0));E=A0.filter(e=>e.cat!=='song').map(e=>({...e,x:e.x||{},ph:Object.values(e.ph||{}),end:e.cat==='travel'?(e.end>e.d?e.end:e.d):rg(e.cat)?(e.go?(iso()>e.d?iso():e.d):e.end>e.d?e.end:e.d):undefined}))}
 /* 빈 값은 저장하지 않는다. 데이터베이스가 받지 않는다 */
 const clean=v=>v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([,x])=>x!==undefined&&x!==null&&x!=='').map(([k,x])=>[k,clean(x)])):v;
 async function save(kind,id,v){
@@ -66,7 +66,7 @@ async function hue(pi){if(hues[pi])return hues[pi];const src=/^ph:/.test(pi)?awa
  hues[pi]=out;try{if(!/^data:/.test(pi))localStorage['nolit-hue3']=JSON.stringify(hues)}catch{}return out}
 const paintHue=n=>n.querySelectorAll('[data-hue]').forEach(o=>{const k=o.dataset.hue;if(k&&!hues[k])(hueJob[k]??=hue(k).catch(()=>'')).then(c=>c&&o.style.setProperty('--c',c))});
 let rk='';
-const cover=e=>hasP(e)?'':e.cv&&shots.has(e.cv)?e.cv:e.ph?.[0]?.i||'';
+const cover=e=>hasP(e)?'':e.ph?.some(p=>p.i===e.cv)?e.cv:e.ph?.[0]?.i||'';
 const pic=e=>e.cat==='song'?cd(e):hasP(e)?po(e):cover(e)?img(cover(e)):'';
 const sub=e=>rg(e.cat)?[e.go||e.end>e.d?per(e):'',e.x.지은이||e.x.어디서].filter(Boolean).join(' · ')||CAT[e.cat]:e.cat==='travel'?(e.x.출발지||e.x.도착지?`${e.x.출발지||''} → ${e.x.도착지||''}`:'여행'):[e.x.시간,e.x.장소||e.x.지은이].filter(Boolean).join(' · ')||(e.r?star(e.r):CAT[e.cat]);
 /* 종류마다 쓴 돈 */
@@ -154,7 +154,7 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest?.('.day,.lie'
 /* ---- 기록 창 ---- */
 const dlg=$('dlg'),modal=(t,b,a,id='',del='')=>{hidePop();dirty=false;dlg.innerHTML=`<div class="dh"><b>${esc(t)}</b>${ib('x','닫기','close')}</div><div class="dc">${b}</div><div class="dfoot">${del}<button type="button" class="pill go" data-a="${a}" data-i="${esc(id)}">저장</button></div>`;fill(dlg);if(!dlg.open)dlg.showModal();dlg.focus();dlg.scrollTop=0};
 const stars=()=>dlg.querySelectorAll('.st button').forEach((b,i)=>b.classList.toggle('on',i<tmp.r)),upl=(id,t)=>`<label class="pill up">${t}<input type="file" accept="image/*" id="${id}"></label>`;
-const cuts=()=>{$('cuts').innerHTML=tmp.ph.map((p,i)=>`<span>${p.s?`<img src="${p.s}" alt="${esc(p.t)}">`:img(p.i,p.t)}${ib('x',`${esc(p.t)} 빼기`,'delp',i)}</span>`).join('');fill($('cuts'));const n=$('cvs');if(!n)return;const own=tmp.ph.map(p=>p.i),A=[...tmp.ph,...E.flatMap(e=>e.ph).filter(p=>!own.includes(p.i))].slice(0,60),now=A.some(p=>p.i===tmp.cv)?tmp.cv:own[0];n.innerHTML=A.length?`<p class="hint">달력에 넣을 사진을 골라주세요. 고르지 않고 사진도 없으면 이름만 나와요.</p><div class="cvl">${A.map(p=>`<button type="button" class="${p.i===now?'on':''}" data-a="cv" data-i="${esc(p.i)}" aria-pressed="${p.i===now}" aria-label="${esc(p.t)}">${p.s?`<img src="${p.s}" alt="">`:img(p.i)}</button>`).join('')}</div>`:'';fill(n)};
+const cuts=()=>{$('cuts').innerHTML=tmp.ph.map((p,i)=>`<span>${p.s?`<img src="${p.s}" alt="${esc(p.t)}">`:img(p.i,p.t)}${ib('x',`${esc(p.t)} 빼기`,'delp',i)}</span>`).join('');fill($('cuts'));const n=$('cvs');if(!n)return;const own=tmp.ph.map(p=>p.i),A=tmp.ph,now=A.some(p=>p.i===tmp.cv)?tmp.cv:own[0];n.innerHTML=A.length>1?`<p class="hint">이 기록의 사진 중 달력에 넣을 것을 골라주세요.</p><div class="cvl">${A.map(p=>`<button type="button" class="${p.i===now?'on':''}" data-a="cv" data-i="${esc(p.i)}" aria-pressed="${p.i===now}" aria-label="${esc(p.t)}">${p.s?`<img src="${p.s}" alt="">`:img(p.i)}</button>`).join('')}</div>`:'';fill(n)};
 function field(l,x){const[k,w,t]=[].concat(l);return `<label class="${w?'w':''}">${k}<input data-k="${k}" ${t?`type="${t}"`:''} maxlength="300" value="${esc(x[k])}" ${/ 값$|교통비|쓴 돈/.test(k)?'inputmode="numeric"':''}></label>`}
 /* 여행 일정: 하루에 여러 줄, "09:00 한 일"로 저장한다 */
 const plan=t=>String(t||'').split('\n').filter(l=>l.trim()).map(l=>{const m=/^(\d\d:\d\d)\s+(.*)$/.exec(l);return m?[m[1],m[2]]:['',l]}),byTime=(a,b)=>(a[0]||'99').localeCompare(b[0]||'99');
@@ -216,7 +216,7 @@ const refs=e=>[...Object.values(e?.ph||{}).map(p=>p.i),...(/^ph:/.test(e?.pi||''
 function saveE(i,btn){const t=$('nt').value.trim();if(!t){say('제목을 적어주세요');return $('nt').focus()}const d=day('nd','날짜');if(!d)return;if(rg(tmp.cat)&&$('ne').value&&$('ne').value<d)return say('종료일이 시작일보다 빨라요');
  commit(btn,async()=>{if(!await keep())return false;const old=i==='new'?null:by(i),x={...(old?.x||{})},id=old?.id||uid();dlg.querySelectorAll('#pan [data-k]').forEach(n=>{x[n.dataset.k]=n.value.trim()});
   if(tmp.cat==='travel')tmp.sch.forEach((L,k)=>{x[`${k+1}일차`]=k<tmp.sc?L.filter(l=>l[0]||l[1].trim()).sort(byTime).map(l=>(l[0]?l[0]+' ':'')+(l[1].trim()||'일정')).join('\n'):''});
-  const e={cat:tmp.cat,d,t,x,r:tmp.r||undefined,m:$('note').value.trim(),ph:tmp.ph.length?tmp.ph.map(({i,t,c,pl})=>({i,t,c,pl})):undefined,pi:tmp.pi,ex:old?.ex};if(tmp.cat==='travel')e.end=$('ne').value>d?$('ne').value:d;if(rg(tmp.cat)){e.end=$('ne').value||undefined;e.go=e.end?undefined:1}e.cv=tmp.cv||undefined;
+  const e={cat:tmp.cat,d,t,x,r:tmp.r||undefined,m:$('note').value.trim(),ph:tmp.ph.length?tmp.ph.map(({i,t,c,pl})=>({i,t,c,pl})):undefined,pi:tmp.pi,ex:old?.ex};if(tmp.cat==='travel')e.end=$('ne').value>d?$('ne').value:d;if(rg(tmp.cat)){e.end=$('ne').value||undefined;e.go=e.end?undefined:1}e.cv=tmp.ph.some(p=>p.i===tmp.cv)?tmp.cv:undefined;
   if(!await put('e',id,e))return false;const now=refs(e);refs(old).filter(r=>!now.includes(r)).forEach(r=>put('ph',r,null));sel=d;chosen=true;y=+d.slice(0,4);mo=+d.slice(5,7);if(tmp.cat==='travel'){trip=id;td=tmp.sd||0}draw();return true})}
 function sure(b,t){if(b.classList.contains('sure'))return true;b.classList.add('sure');b.textContent=t;setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=b.dataset.a==='noex'?'예시 지우기':'기록 지우기'}},4000);return false}
 async function drop(e){if(await put('e',e.id,null)){for(const r of refs(e)){await put('ph',r,null);if(D.set?.['p_'+r])await put('set','p_'+r,null)}return true}return false}
