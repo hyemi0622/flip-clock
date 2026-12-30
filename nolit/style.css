@@ -289,3 +289,12 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 /* 달력 사진은 폴더 속 사진처럼 흰 선으로 감싼다. 배경을 지운 사진은 모양을 따라간다 */
 .day .stk>img{width:auto;height:auto;max-width:48px;max-height:56px;border-radius:4px;--o:1.6px;--oc:#fff;filter:drop-shadow(var(--o) 0 0 #fff) drop-shadow(calc(var(--o)*-1) 0 0 #fff) drop-shadow(0 var(--o) 0 #fff) drop-shadow(0 calc(var(--o)*-1) 0 #fff) drop-shadow(0 1px 2px #00000047)}
 @media(max-width:760px){.day .stk>img{max-width:39px;max-height:47px;--o:1.3px}}
+/* 여행 일정: 날짜끼리는 가로선, 일정끼리는 세로선으로 잇는다 */
+.days section{display:none;min-width:0}.days .on{display:block}
+#s-trip .line{position:relative;grid-template-columns:36px 7px 42px minmax(0,1fr);gap:11px}#s-trip .ladd{grid-template-columns:36px 7px minmax(0,1fr);min-height:34px}
+.line>i{width:7px;height:7px;border-radius:50%;background:var(--sub);z-index:1}.ladd>i{background:var(--raise);box-shadow:inset 0 0 0 1px var(--sub)}
+.days .line::before{content:"";position:absolute;left:50px;top:0;bottom:0;width:1px;background:light-dark(#d9dadf,#45474c)}.days .dy+.line::before,.days .line:first-child::before{top:50%}.days .ladd::before{bottom:50%}.days .dy+.ladd::before,.days .ladd:first-child::before{display:none}
+.dy{display:none;align-items:baseline;gap:8px;margin-bottom:8px}.dy b{font-size:12px;font-weight:600;color:var(--title)}.dy small{font-size:10.5px;color:var(--sub);white-space:nowrap}
+@media(min-width:700px){.days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.days section.on{display:none}.days section.win{display:block}#s-trip .tabs.few{display:none}#s-trip .trip{margin-bottom:20px}
+.dy{display:flex}.dy::after{content:"";flex:1;height:1px;align-self:center;background:light-dark(#d9dadf,#45474c);margin:0 12px 0 4px}.days section.win:last-child .dy::after{margin-right:0}.days section{padding-right:14px}.days section:last-child{padding-right:0}}
+@media(min-width:700px) and (min-height:440px){.days:not(:has(section>:nth-child(8))) .line{padding:13px 0}.days:not(:has(section>:nth-child(8))) .dy{margin-bottom:12px}}
