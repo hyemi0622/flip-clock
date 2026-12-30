@@ -226,7 +226,7 @@ dialog .pan>section{gap:10px}dialog .pill{padding:5px 11px;font-size:12.5px}dial
 /* 사진 고르기는 설명글과 떨어뜨린다 */
 #vmsg,#cmsg{margin-bottom:0}#vmsg+.up{margin-top:14px}#pan .up{margin-top:4px}
 /* 풍경 사진: 마우스를 올리면 연한 막이 깔리고 가운데에 + */
-.one main #s-board:not(:has(.nov)) .ib.cp svg{stroke-width:1.8}
+.one main #s-board:not(:has(.nov)) .ib.cp svg{stroke-width:.85}
 .one main #s-board:has(.nov) .ib.cp{display:none}
 @media(hover:hover){#s-board::after{content:"";position:absolute;inset:0;z-index:5;border-radius:14px;background:light-dark(#ffffff8c,#1c1d1f80);opacity:0;transition:opacity .18s;pointer-events:none}#s-board:has(.nov)::after{display:none}#s-board:is(:hover,:has(.cp:focus-visible))::after{opacity:1}
 .one main #s-board .ib.cp,.emb:hover main #s-board .ib.cp{top:calc(50% - 22px);right:calc(50% - 22px);width:44px;height:44px;color:var(--title);filter:none;opacity:0;transition:opacity .18s}.one main #s-board .ib.cp svg{width:26px;height:26px}.one main #s-board:hover .ib.cp,.one main #s-board .ib.cp:focus-visible{opacity:1}}
@@ -246,3 +246,4 @@ box-shadow:0 .6cqw 1.6cqw #0000002e}
 .sleeve{--slot:light-dark(#d9dade,#26272a);position:relative;background:linear-gradient(155deg,light-dark(#fff,#4a4c51) 8%,light-dark(#f1f1f3,#393b3f) 40%,light-dark(#cfd0d5,#232427));box-shadow:inset 0 0 0 .5px light-dark(#0000001f,#ffffff1f),inset 0 1.5px 1px light-dark(#fff,#ffffff2b),inset 0 -2px 3px #00000014}
 .sleeve::before{content:"";position:absolute;inset:6px;border-radius:50%;background:linear-gradient(155deg,light-dark(#c9cace,#1f2022),light-dark(#fbfbfc,#45474b));box-shadow:inset 0 1px 3px #00000026}
 .sleeve .cd{box-shadow:0 2px 5px #0000002b,0 5px 10px #0000001a}
+@media(hover:none){.one main #s-board:not(:has(.nov)) .ib.cp svg{stroke-width:1.5}}
