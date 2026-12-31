@@ -406,7 +406,7 @@ dialog #tx{scrollbar-width:none;width:100%;height:78px;resize:none;border:0;marg
 /* 쪽 배경 사진과 그림 */
 .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;-webkit-user-drag:none}.pgx .drw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.dron .drw{pointer-events:auto;touch-action:none;cursor:crosshair;z-index:8}.dron .rg{z-index:9}.bgo{gap:6px}
 .sbh.drh{gap:5px}.drh .dvd{flex:none;width:1px;height:14px;background:var(--line);margin:0 4px}.drz,.drk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;padding:0}.drz i{width:var(--z);height:var(--z);border-radius:50%;background:var(--sub)}.drz.on{background:var(--in)}.drz.on i{background:var(--fill)}.drk::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(#0000001f,#ffffff40)}.drk.on{box-shadow:inset 0 0 0 1.5px var(--fill)}.sw.any{background:conic-gradient(#e8a0a4,#f0c795,#efe0a0,#a9cfae,#a3c1e6,#c0b0e0,#e8a0a4)}.sw.any.on{background:var(--c)}.drh .pill:disabled{opacity:.4}
-@media(max-width:760px){.drh [data-a=drun]{order:-1}.drh [data-a=droff]{position:sticky;right:0;box-shadow:0 0 0 5px light-dark(#fff,#191919)}}
+@media(max-width:760px){.drh [data-a=drun]{order:-1}}.drh [data-a=droff]{order:-2;position:sticky;left:0;z-index:1;box-shadow:0 0 0 5px light-dark(#fff,#191919)}
 @media(max-width:640px){.sbh:not(.tool){flex-wrap:wrap}.sbh:not(.tool) .tabs{order:-1;flex:1 1 calc(100% - 40px)}.sbh:not(.tool) .ib.cp{order:-1}}
 /* 설명 팝업: 항목 이름 칸은 가장 긴 이름에 맞춘다 */
 .pi dl{grid-template-columns:max-content minmax(0,1fr)!important}.pi dt{white-space:nowrap}.pi dd,.pi b,.pi p{overflow-wrap:anywhere}
@@ -424,7 +424,7 @@ dialog #tx{scrollbar-width:none;width:100%;height:78px;resize:none;border:0;marg
 /* 대표사진 아래에 깔린 다음 장과 이전 장 */.vb:not(.bk) .pv,.vb.bk:has(.pv) .nx{visibility:hidden}
 /* 노션은 마우스를 올리면 칸 오른쪽 위에 자기 메뉴를 띄운다. 넓은 칸은 106px, 좁은 칸은 30px를 덮어서 그 자리에는 버튼을 두지 않는다 */
 #s-video{position:relative}#s-video .head{padding-right:30px}#s-video .head .ib.cp{position:absolute;top:8px;right:4px;z-index:6;transition:top .15s}
-@media(hover:hover){.emb:hover #s-video .head .ib.cp{top:33px}.sbh{padding-right:110px}.drh [data-a=droff]{position:sticky;right:0;box-shadow:0 0 0 5px light-dark(#fff,#191919)}}
+@media(hover:hover){.emb:hover #s-video .head .ib.cp{top:33px}.sbh{padding-right:110px}}
 @media(hover:hover) and (max-width:400px){.sbh{padding-right:34px}}
 @media(hover:hover) and (min-width:401px) and (max-width:640px){.sbh:not(.tool){padding-right:0}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 150px)}.sbh:not(.tool) .ib.cp[data-a=newpg]{margin-right:108px}}
 @media(max-width:400px){.sbh:not(.tool){column-gap:3px}.sbh:not(.tool) .ib[data-a=pged]{order:-1}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 70px)}.sbh:not(.tool) .gap{display:none}}
