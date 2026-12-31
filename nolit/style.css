@@ -420,3 +420,11 @@ dialog #tx{scrollbar-width:none;width:100%;height:78px;resize:none;border:0;marg
 /* diary 머리줄의 점 세 개 */.sbh .ib[data-a=pged] svg{stroke-width:2.2;stroke-linecap:round}.sbh .ib[data-a=pged]{margin-left:-4px;flex:none}#eb .up{flex:none}
 /* 목록 맨 끝의 추가 칸: 테이프, 책과 같은 모양 */.vadd,.bka{background:none;box-shadow:inset 0 0 0 1px light-dark(#dcdde0,#4c4e53);color:var(--sub);display:grid;place-items:center;transition:transform .18s}.vadd:hover,.bka:hover{color:var(--title);transform:translateY(-4px)}.vadd::after{display:none}.bka{border-radius:1.5px 3px 3px 1.5px;padding:0;position:relative;cursor:pointer}:is(.vadd,.bka) span{display:grid;place-items:center;width:100%;height:100%}:is(.vadd,.bka) svg{width:30%;max-width:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 /* 좁은 칸: 고르는 버튼을 아랫줄로 내려서 +가 밀려나거나 깔리지 않게 */@media(max-width:268px){#s-video .head{flex-wrap:wrap;row-gap:6px}#s-video .head .cfs{order:3;flex:1 0 100%;margin:0;overflow-x:auto;scrollbar-width:none}#s-video .head .ib.cp{margin-left:auto}}@media(max-width:330px){:is(#s-books,#s-comics) .head{flex-wrap:wrap;row-gap:6px}:is(#s-books,#s-comics) .head .cfs{order:3;flex:1 0 100%;margin:0;overflow-x:auto;scrollbar-width:none}:is(#s-books,#s-comics) .head .ib.cp{margin-left:auto}}.cfs::-webkit-scrollbar{display:none}.cfs .pill{flex:none}
+/* 왼쪽, 오른쪽 속지 색 */.sw+.sw{margin-left:-1px}
+/* 대표사진 아래에 깔린 다음 장과 이전 장 */.vb:not(.bk) .pv,.vb.bk:has(.pv) .nx{visibility:hidden}
+/* 노션은 마우스를 올리면 칸 오른쪽 위에 자기 메뉴를 띄운다. 넓은 칸은 106px, 좁은 칸은 30px를 덮어서 그 자리에는 버튼을 두지 않는다 */
+#s-video{position:relative}#s-video .head{padding-right:30px}#s-video .head .ib.cp{position:absolute;top:8px;right:4px;z-index:6;transition:top .15s}
+@media(hover:hover){.emb:hover #s-video .head .ib.cp{top:33px}.sbh{padding-right:110px}.drh [data-a=droff]{position:sticky;right:0;box-shadow:0 0 0 5px light-dark(#fff,#191919)}}
+@media(hover:hover) and (max-width:400px){.sbh{padding-right:34px}}
+@media(hover:hover) and (min-width:401px) and (max-width:640px){.sbh:not(.tool){padding-right:0}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 150px)}.sbh:not(.tool) .ib.cp[data-a=newpg]{margin-right:108px}}
+@media(max-width:400px){.sbh:not(.tool){column-gap:3px}.sbh:not(.tool) .ib[data-a=pged]{order:-1}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 70px)}.sbh:not(.tool) .gap{display:none}}
