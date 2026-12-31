@@ -184,12 +184,12 @@ function sbUnit(n){const p=n.querySelector('.pgx.r');if(p)n.querySelector('.sbk'
 function sbShow(n){if(sbBusy||dr||it?.go||document.activeElement?.matches('.spc')&&sbPick)return;const q=sbState(n);if(!q){n._h='';n.innerHTML=`<div class="head sbh"><b>diary</b>${ib('plus','새 페이지 만들기','newpg')}</div><div class="none">아직 페이지가 없어요.<br>+를 눌러 만들어보세요.</div>`;return}
  const h=sbHtml(n);if(n._h!==h||!n.querySelector('.sbk')){n._h=h;n.innerHTML=h;sbUnit(n);sbFill(n)}selBox(n)}
 /* 고른 요소 둘레의 상자. 모서리로 크기, 위 동그라미로 기울기 */
-function selBox(n){n.querySelector('.selb')?.remove();n.querySelectorAll('.pgx.pgt').forEach(p=>p.classList.remove('pgt'));const o=iSel&&n.querySelector(`.it[data-k="${CSS.escape(iSel)}"]`);if(!o)return;const p=o.parentNode,k=o.classList.contains('sclx')?(+o.style.getPropertyValue('--s')||1)*(+n.querySelector('.sbk').style.getPropertyValue('--u')||1):1,b=document.createElement('div');b.className='selb';b.style.cssText=`left:${o.style.left};top:${o.style.top};width:${o.offsetWidth*k}px;height:${o.offsetHeight*k}px;--r:${o.style.getPropertyValue('--r')}`;b.innerHTML='<i class="hr" data-h="r"></i><i class="hs" data-h="s"></i>';p.classList.add('pgt');p.append(b)}
+function selBox(n){n.querySelector('.selw')?.remove();const o=iSel&&n.querySelector(`.it[data-k="${CSS.escape(iSel)}"]`);if(!o)return;const p=o.parentNode,k=o.classList.contains('sclx')?(+o.style.getPropertyValue('--s')||1)*(+n.querySelector('.sbk').style.getPropertyValue('--u')||1):1,b=document.createElement('div');b.className='selb';b.style.cssText=`left:${o.style.left};top:${o.style.top};width:${o.offsetWidth*k}px;height:${o.offsetHeight*k}px;--r:${o.style.getPropertyValue('--r')}`;b.innerHTML='<i class="hr" data-h="r"></i><i class="hs" data-h="s"></i>';/* 조절 틀은 종이 위에 따로 얹는다. 종이는 늘 밖으로 나간 부분을 자른다 */const w=document.createElement('div');w.className='selw';w.style.cssText=`left:${p.offsetLeft}px;top:${p.offsetTop}px;width:${p.offsetWidth}px;height:${p.offsetHeight}px`;w.append(b);p.parentNode.append(w)}
 /* 종이 한 장이 가운데를 축으로 넘어간다. 반쯤 넘어간 순간에 앞면을 끄고 뒷면을 켜서 글이 겹치지 않게 한다 */
 function sbTurn(dir,to){const n=$('s-trip'),q0=n&&sbState(n);if(!q0||sbBusy||dr)return;const T=q0.T;
  if(to){if(to===trip){if(!sbs)return pgEd();dir=-1;sbs=0}else{dir=T.findIndex(t=>t.id===to)<q0.ix?-1:1;trip=sbt=to;sbs=0}}
  else{const s=sbs+dir;if(s>=0&&s<q0.n)sbs=s;else{const e=T[q0.ix+dir];if(!e)return;trip=sbt=e.id;sbs=dir<0?1e6:0}}
- iSel='';n.querySelector('.selb')?.remove();n.querySelectorAll('.pgt').forEach(p=>p.classList.remove('pgt'));if(matchMedia('(prefers-reduced-motion:reduce)').matches)return sbShow(n);
+ iSel='';n.querySelector('.selw')?.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return sbShow(n);
  const q=sbState(n),k=sbs*q.st,st=q.st,bk=n.querySelector('.sbk'),box=bk.querySelector('.pgs'),L=box.querySelector('.l'),R=box.querySelector('.r'),oL=L?.getAttribute('style'),oR=R.getAttribute('style'),mk=(c,h)=>{const d=document.createElement('div');d.className='pgx '+c;d.innerHTML=h;return d},lf=document.createElement('div');
  sbBusy=1;hidePop();n.querySelector('.sbh').outerHTML=sbHead(q);
  /* 쪽마다 속지 색이 다를 수 있어서, 넘어가는 종이의 앞뒤와 남는 종이에 각자 색을 붙인다 */
@@ -204,13 +204,15 @@ function sbTurn(dir,to){const n=$('s-trip'),q0=n&&sbState(n);if(!q0||sbBusy||dr)
  lf.animate(back?fr.reverse():fr,op).finished.catch(()=>{}).finally(()=>{const t=st===2?(dir>0?L:R):back?R:null;if(t){t.replaceChildren(...(st===2?K:F).childNodes);sk(t,np(t===L?k:k+st-1))}lf.remove();if(L)L.dataset.p=k;R.dataset.p=k+st-1;sbBusy=0;n._h=sbHtml(n);if(live)sbShow(n)})}
 /* 요소를 끌어 옮기고, 모서리와 동그라미로 크기와 기울기를 바꾼다. 빈 종이를 밀거나 바깥쪽 가장자리를 누르면 넘어간다 */
 const cen=o=>{const b=o.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]},elV=k=>({...D.set?.[`k_${trip}_${k}`]});
-document.addEventListener('pointerdown',e=>{if(e.button||sbBusy||it||dr)return;const p=e.target.closest?.('.pgx');if(!p)return;const h=e.target.dataset.h,n=h?p.querySelector(`.it[data-k="${CSS.escape(iSel)}"]`):e.target.closest('.it');
- if(h&&n){e.preventDefault();const c=cen(p.querySelector('.selb')),x=e.clientX-c[0],y=e.clientY-c[1];it={h,n,p,id:e.pointerId,c,d:Math.hypot(x,y)||1,a:Math.atan2(y,x),s:+n.style.getPropertyValue('--s')||1,r:parseFloat(n.style.getPropertyValue('--r'))||0,go:true};try{e.target.setPointerCapture(e.pointerId)}catch{}return}
+document.addEventListener('pointerdown',e=>{if(e.button||sbBusy||it||dr)return;const h=e.target.closest?.('.selb')&&e.target.dataset.h,sn=h&&$('s-trip').querySelector(`.it[data-k="${CSS.escape(iSel)}"]`),p=h?sn?.parentNode:e.target.closest?.('.pgx');if(!p)return;const n=h?sn:e.target.closest('.it');
+ if(h&&n){e.preventDefault();const c=cen(p.parentNode.querySelector('.selb')),x=e.clientX-c[0],y=e.clientY-c[1];it={h,n,p,id:e.pointerId,c,d:Math.hypot(x,y)||1,a:Math.atan2(y,x),s:+n.style.getPropertyValue('--s')||1,r:parseFloat(n.style.getPropertyValue('--r'))||0,go:true};try{e.target.setPointerCapture(e.pointerId)}catch{}return}
  const c=n?cen(n):[0,0];it={n,p,id:e.pointerId,x:e.clientX,y:e.clientY,dx:c[0]-e.clientX,dy:c[1]-e.clientY}});
 document.addEventListener('pointermove',e=>{if(!it||e.pointerId!==it.id||!it.n)return;const n=it.n,w=$('s-trip');
  if(it.h){const x=e.clientX-it.c[0],y=e.clientY-it.c[1];if(it.h==='s')n.style.setProperty('--s',Math.max(.15,Math.min(8,it.s*Math.hypot(x,y)/it.d)).toFixed(3));else{let r=it.r+(Math.atan2(y,x)-it.a)*180/Math.PI;r=((r+180)%360+360)%360-180;const q=Math.round(r/90)*90;if(Math.abs(r-q)<3)r=q;n.style.setProperty('--r',r.toFixed(1)+'deg')}it.mv=1;return selBox(w)}
- if(!it.go){if(Math.hypot(e.clientX-it.x,e.clientY-it.y)<6)return;it.go=true;w.querySelector('.selb')?.remove();n.classList.add('grb');it.p.classList.add('pgt');try{n.setPointerCapture(it.id)}catch{}}
- const b=it.p.getBoundingClientRect();n.style.left=(e.clientX+it.dx-b.left)/b.width*100+'%';n.style.top=(e.clientY+it.dy-b.top)/b.height*100+'%'});
+ if(!it.go){if(Math.hypot(e.clientX-it.x,e.clientY-it.y)<6)return;it.go=true;w.querySelector('.selw')?.remove();n.classList.add('grb');try{n.setPointerCapture(it.id)}catch{}}
+ /* 가운데가 옆 장으로 넘어가면 그 장으로 옮겨서, 끄는 동안에도 그 장 모양대로 잘린다 */
+ const X=e.clientX+it.dx,Y=e.clientY+it.dy;for(const g of w.querySelectorAll('.pgx')){const b=g.getBoundingClientRect();if(g!==it.p&&X>=b.left&&X<=b.right){it.p=g;g.append(n);try{n.setPointerCapture(it.id)}catch{}}}
+ const b=it.p.getBoundingClientRect(),q=v=>Math.max(2,Math.min(98,v*100))+'%';n.style.left=q((X-b.left)/b.width);n.style.top=q((Y-b.top)/b.height)});
 /* 저장하면서 화면은 그대로 둔다 */
 function elSave(k,v,n=$('s-trip')){(D.set??={})[`k_${trip}_${k}`]=v;n._h=sbHtml(n);const h=n.querySelector('.sbh');h.outerHTML=sbHead(sbState(n));return put('set',`k_${trip}_${k}`,v)}
 function itEnd(e,stop){if(!it||e.pointerId!==it.id)return;const me=it,n=$('s-trip');it=null;
@@ -560,15 +562,16 @@ function hit(X,Y){const b=$('bd');if(!b||drag||sp||calm.matches)return;const c=b
 let pt=null,held='';document.addEventListener('pointermove',e=>{const b=$('bd');if(!b||e.pointerType!=='mouse'||e.buttons||drag||sp||calm.matches||!e.target.closest?.('#bd'))return pt=null;const c=b.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top,t=performance.now(),l=pt;pt={x,y,t};if(!l||t-l.t>120)return;const dt=Math.max(4,t-l.t),vx=(x-l.x)/dt*16.7,vy=(y-l.y)/dt*16.7,v=Math.hypot(vx,vy);let any=false;
  for(const o of bits(!raf)){const cx=o.hx+o.x,cy=o.hy+o.y,q=Math.max(0,Math.min(1,((cx-l.x)*(x-l.x)+(cy-l.y)*(y-l.y))/((x-l.x)**2+(y-l.y)**2||1))),dx=cx-l.x-(x-l.x)*q,dy=cy-l.y-(y-l.y)*q,d=Math.hypot(dx,dy)||1;if(d>o.r){if(held===o.n.dataset.i&&d>o.r+20)held='';continue}if(v<12||held===o.n.dataset.i)continue;const f=1-d/o.r*.6,m=Math.min(v-8,24);o.vx+=(vx/v*m*.11+dx/d*m*.05)*f;o.vy+=(vy/v*m*.11+dy/d*m*.05)*f;o.va+=(vx*dy-vy*dx)/v/d*-m*.05*f;const V=Math.hypot(o.vx,o.vy);if(V>6){o.vx*=6/V;o.vy*=6/V}any=true}
  if(any&&!raf){tick=t;raf=requestAnimationFrame(sway)}});
-/* 합치기 놀이: 손으로 끌어다 다른 스티커 가운데에 놓을 때만 합쳐진다. 같은 단계끼리 합쳐지고, 짝이 하나도 안 남으면 아무거나 된다.
+/* 합치기 놀이: 손으로 끌어다 다른 스티커 가운데에 놓을 때만 합쳐진다. 보이는 크기가 비슷한 것끼리 합쳐지고, 비슷한 짝이 하나도 안 남으면 아무거나 된다.
    하나만 남으면 잠깐 있다가 흩어져 처음 자리로 돌아온다. 노는 동안은 아무것도 저장하지 않는다 */
 let mg=null;const mgL=()=>[...document.querySelectorAll('#bd .ph:not(.eat)')],mgI=n=>mg?.m.get(n)||{lv:0,c:1};
-const mgOk=(a,b)=>{const L=mgL().map(n=>mgI(n).lv);return mgI(a).lv===mgI(b).lv||new Set(L).size===L.length};
+const mgZ=n=>Math.max(n.offsetWidth,n.offsetHeight),mgSim=(p,q)=>Math.max(p,q)<=Math.min(p,q)*1.35;
+const mgOk=(a,b)=>{if(mgSim(mgZ(a),mgZ(b)))return true;const L=mgL().map(mgZ).sort((p,q)=>p-q);return !L.some((v,i)=>i&&mgSim(L[i-1],v))};
 const mgNear=(x,y,n,o)=>Math.hypot(parseFloat(o.style.left)/100*$('bd').clientWidth-x,parseFloat(o.style.top)/100*$('bd').clientHeight-y)<.2*(n.offsetWidth+n.offsetHeight+o.offsetWidth+o.offsetHeight)*.5;
 /* 원래부터 겹쳐 붙여둔 스티커는 조금 옮긴다고 합쳐지지 않는다 */
-function mgT(){const n=drag.n,b=$('bd'),W=b.clientWidth,H=b.clientHeight,x=parseFloat(n.style.left)/100*W,y=parseFloat(n.style.top)/100*H;return mgL().filter(o=>o!==n&&mgOk(n,o)&&mgNear(x,y,n,o)&&(mg||!mgNear(drag.q.x*W,drag.q.y*H,n,o))).sort((p,q)=>{const d=o=>Math.hypot(parseFloat(o.style.left)/100*W-x,parseFloat(o.style.top)/100*H-y);return d(p)-d(q)})[0]}
+function mgT(any){const n=drag.n,b=$('bd'),W=b.clientWidth,H=b.clientHeight,x=parseFloat(n.style.left)/100*W,y=parseFloat(n.style.top)/100*H;return mgL().filter(o=>o!==n&&(any||mgOk(n,o))&&mgNear(x,y,n,o)&&(mg||!mgNear(drag.q.x*W,drag.q.y*H,n,o))).sort((p,q)=>{const d=o=>Math.hypot(parseFloat(o.style.left)/100*W-x,parseFloat(o.style.top)/100*H-y);return d(p)-d(q)})[0]}
 const mgClr=()=>document.querySelectorAll('#bd .mgt,#bd .mgn').forEach(n=>n.classList.remove('mgt','mgn'));
-function mgSee(){const t=mgT();mgL().forEach(o=>{o.classList.toggle('mgt',o===t);o.classList.toggle('mgn',!!mg&&o!==drag.n&&!mgOk(drag.n,o))})}
+function mgSee(){const t=mgT(),u=mg?null:mgT(1);mgL().forEach(o=>{o.classList.toggle('mgt',o===t);o.classList.toggle('mgn',(mg?o!==drag.n:o===u&&o!==t)&&!mgOk(drag.n,o))})}
 const mgWait=()=>{clearTimeout(mg.t);mg.t=setTimeout(mgBack,mgL().length<2?2600:60000)};
 function mgDrop(){const n=drag.n,t=mgT();mgClr();if(!t){if(!mg)return false;n.classList.remove('mv0','sel');delete n.dataset.ox;delete n.dataset.oy;held=n.dataset.i;mgWait();return true}
  const b=$('bd'),W=b.clientWidth,H=b.clientHeight;if(raf){cancelAnimationFrame(raf);raf=0;rest(bits())}
