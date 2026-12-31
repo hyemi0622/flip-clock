@@ -428,3 +428,4 @@ dialog #tx{scrollbar-width:none;width:100%;height:78px;resize:none;border:0;marg
 @media(hover:hover) and (max-width:400px){.sbh{padding-right:34px}}
 @media(hover:hover) and (min-width:401px) and (max-width:640px){.sbh:not(.tool){padding-right:0}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 150px)}.sbh:not(.tool) .ib.cp[data-a=newpg]{margin-right:108px}}
 @media(max-width:400px){.sbh:not(.tool){column-gap:3px}.sbh:not(.tool) .ib[data-a=pged]{order:-1}.sbh:not(.tool) .tabs{flex-basis:calc(100% - 70px)}.sbh:not(.tool) .gap{display:none}}
+/* 합치기 놀이 */.ph.eat{display:none}.ph{transition:filter .15s,opacity .15s,scale .15s}.ph.mgt{scale:1.09}.ph.mgn{opacity:.4}.bd.mg .ph:not(.mv0){z-index:var(--z,20)}
