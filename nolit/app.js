@@ -399,6 +399,10 @@ let wide=innerWidth<900;addEventListener('resize',()=>{if(wide!==innerWidth<900)
 const show=(...k)=>k.forEach(s=>{const n=$('s-'+s);if(n){S[s](n);fill(n)}});
 function draw(){if(!live)return;if(!chosen){const d=E.filter(e=>e.cat!=='photo').map(e=>e.d).filter(d=>d<=iso()&&d.startsWith(key())).sort().at(-1);sel=on(iso()).length||!d?iso():d}if(!$('app').querySelector('section'))build();const ti=['pn','tn','bn'].includes(document.activeElement?.id)?document.activeElement.id:'',keepv=['pn','tn','bn'].map(i=>[i,$(i)?.value]);show(...Object.keys(S));dayW();keepv.forEach(([i,v])=>{if($(i)&&v)$(i).value=v});if(ti)$(ti)?.focus()}
 
+/* 켜둔 채로 자정을 넘기면 오늘과 달을 새로 맞춘다. 창을 열어두었거나 무언가 하는 중이면 끝난 뒤에 */
+let dayNow=iso();const midnight=()=>{const d=iso();if(d===dayNow||!live||$('dlg').open||drag||it||dr||bk||vgo||sbBusy||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))return;if(key()===dayNow.slice(0,7)){y=+d.slice(0,4);mo=+d.slice(5,7)}if(sel===dayNow)chosen=false;dayNow=d;load(D);draw()};
+setInterval(midnight,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)midnight()});
+
 /* ---- 마우스 올리면 상세 ---- */
 const pop=$('pop'),hidePop=()=>pop.classList.remove('on');
 function showPop(b){const bk=b.matches('.bkf,.vtp,.tk'),lie=bk||b.classList.contains('lie'),a=lie?[by(b.dataset.i)].filter(Boolean):on(b.dataset.i),gs=G.filter(g=>g.d===b.dataset.i);if(!a.length&&!gs.length||!matchMedia('(hover:hover)').matches||$('dlg').open)return hidePop();
