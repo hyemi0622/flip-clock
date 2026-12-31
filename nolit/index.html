@@ -16,7 +16,9 @@ const v=await latest()||'1',css=document.createElement('link');css.rel='styleshe
 await new Promise(ok=>{css.onload=css.onerror=ok;document.head.append(css)});
 await import('./app.js?'+v);
 let last=Date.now();
-document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();const n=await latest();if(n&&n!==v&&!document.querySelector('dialog[open]'))location.reload()});
+let hand=Date.now();for(const t of['pointerdown','keydown'])addEventListener(t,()=>hand=Date.now(),true);
+const renew=async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();const n=await latest();if(n&&n!==v&&!document.querySelector('dialog[open],.dron')&&Date.now()-hand>20000)location.reload()};
+document.addEventListener('visibilitychange',renew);setInterval(renew,300000);
 </script>
 </body>
 </html>
